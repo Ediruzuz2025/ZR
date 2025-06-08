@@ -2,14 +2,22 @@
   "expo": {
     "name": "skipthedrive",
     "slug": "skipthedrive",
-    "version": "1.0.0",
+    "version": "4.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "bundleIdentifier": "com.aps6mtr.skipthedrive",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app uses your location to share it with other users during chats.",
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSUserNotificationUsageDescription": "This app uses notifications to alert you about ride updates and messages.",
+        "NSPhotoLibraryUsageDescription": "We use your photo library to let you upload a profile picture to personalize your account."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -36,6 +44,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "03042d58-b28f-4c15-8470-2f131c606007"
+      }
     }
   }
 }

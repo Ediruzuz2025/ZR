@@ -1,39 +1,73 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import React, { useState, useEffect, useRef } from "react";
+import "@/global.css"; // only if using with web or CSS-in-JS
+import { GluestackUIProvider, Text } from "@gluestack-ui/themed";
+import { config } from "../gluestack-ui.config";
+import AppNavigator from "./navigation/AppNavigator";
+import 'react-native-get-random-values';
+import * as Font from "expo-font";
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+  }),
+});
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+const loadFonts = async () => {
+  await Font.loadAsync({
+    "Delius-Regular": require("../assets/fonts/Delius-Regular.ttf"),
+    "DeliusUnicase-Bold": require("../assets/fonts/Noto_Sans/DeliusUnicase-Bold.ttf"),
+    "Noto_Sans": require("../assets/fonts/Noto_Sans/NotoSans-VariableFont_wdth,wght.ttf"),
+    "NotoSans-Bold": require("../assets/fonts/Noto_Sans/NotoSans-Bold.ttf"),
+  });
+};
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+  const notificationListener = useRef();
+  const responseListener = useRef();
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+    loadFonts().then(() => setFontsLoaded(true));
 
-  if (!loaded) {
-    return null;
+    const setupNotifications = async () => {
+      notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
+        console.log('Foreground notification:', notification);
+      });
+
+      responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
+        const data = response.notification.request.content.data;
+        console.log('Notification tapped:', data);
+        // TODO: Add navigation logic here
+      });
+    };
+
+    setupNotifications();
+
+    return () => {
+      if (notificationListener.current) {
+        Notifications.removeNotificationSubscription(notificationListener.current);
+      }
+      if (responseListener.current) {
+        Notifications.removeNotificationSubscription(responseListener.current);
+      }
+    };
+  }, []);
+
+  if (!fontsLoaded) {
+    return (
+      <GluestackUIProvider config={config}>
+        <Text>Loading...</Text>
+      </GluestackUIProvider>
+    );
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <GluestackUIProvider config={config}>
+      <AppNavigator />
+    </GluestackUIProvider>
   );
 }

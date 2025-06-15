@@ -4,6 +4,7 @@ import { auth, db } from '../../firebase/config';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { registerPushToken } from '../../utils/registerPushToken';
 import { checkAppVersion } from '../../utils/checkAppVersion';
+import { reload } from 'firebase/auth'; // Needed for syncing emailVerified
 
 export default function SplashScreen({ navigation }) {
   useEffect(() => {
@@ -11,6 +12,8 @@ export default function SplashScreen({ navigation }) {
 
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
       if (user) {
+        await syncEmailVerified(user); // 🔄 Sync emailVerified field
+
         const uid = user.uid;
         const userRef = doc(db, 'users', uid);
         const docSnap = await getDoc(userRef);
@@ -19,7 +22,6 @@ export default function SplashScreen({ navigation }) {
           const userData = docSnap.data();
 
           if (userData.expoPushToken) {
-            // Only try to refresh the token silently if one already exists
             const newToken = await registerPushToken({ silent: true });
 
             if (newToken && newToken !== userData.expoPushToken) {
@@ -28,7 +30,6 @@ export default function SplashScreen({ navigation }) {
 
             navigation.replace('MainTabs');
           } else {
-            // No token set, go to Notification Setup
             navigation.replace('NotificationSetup');
           }
         } else {
@@ -53,6 +54,21 @@ export default function SplashScreen({ navigation }) {
     </View>
   );
 }
+
+// 🔧 Add syncEmailVerified function here
+const syncEmailVerified = async (user) => {
+  try {
+    await reload(user); // Refresh auth state
+    const isVerified = user.emailVerified;
+
+    const userRef = doc(db, 'users', user.uid);
+    await updateDoc(userRef, {
+      emailVerified: isVerified,
+    });
+  } catch (error) {
+    console.error(' Error syncing emailVerified:', error.message);
+  }
+};
 
 const styles = StyleSheet.create({
   container: {

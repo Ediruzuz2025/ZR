@@ -9,7 +9,7 @@ export default function TermsOfUseScreen({ navigation }) {
   const handleAccept = async () => {
     const uid = auth.currentUser.uid;
     await setDoc(doc(db, 'users', uid), { acceptedTerms: true }, { merge: true });
-    navigation.replace('NotificationSetup');
+    navigation.replace('IDVerificationScreen');//NotificationSetup
   };
 
   const pdfUrl =

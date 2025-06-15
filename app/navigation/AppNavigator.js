@@ -25,7 +25,9 @@ import NotificationSetupScreen from '../screens/NotificationSetupScreen';
 import AppSettingsScreen from '../screens/AppSettingsScreen';
 import AboutScreen from '../screens/About';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
-
+import RideResultsScreen from '../screens/RideResultsScreen';
+import RideInfoScreen from '../screens/RideInfoScreen';
+import IDVerificationScreen from '../screens/IDVerificationScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -37,21 +39,21 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: true,
         headerStyle: {
-          backgroundColor: '#0f0f0f',
+          backgroundColor: '#FFF',
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.3,
-          shadowRadius: 4,
+          shadowRadius: 2,
           elevation: 4,
         },
         headerTintColor: '#fff',
         headerTitleAlign: 'center',
         headerTitle: () => (
           <Text style={{
-            color: '#fff',
+            color: '#000',
             fontWeight: '700',
             fontSize: 20,
-            fontFamily: 'Noto_Sans',
+
             letterSpacing: 0.5,
           }}>
             {route.name}
@@ -59,7 +61,7 @@ function MainTabs() {
         ),
         headerLeft: () => (
           <Image
-            source={require('../../assets/images/icon.png')}
+            source={require('../../assets/images/Icon_Only.png')}
             style={{
               width: 36,
               height: 36,
@@ -70,13 +72,13 @@ function MainTabs() {
           />
         ),
         tabBarStyle: {
-          backgroundColor: '#0f0f0f',
-          borderTopWidth: 0,
+          backgroundColor: '#FFF',
+          borderTopWidth: 1,
           elevation: 10,
           paddingBottom: 6,
           paddingTop: 4,
         },
-        tabBarActiveTintColor: '#22c55e',
+        tabBarActiveTintColor: '#000',
         tabBarInactiveTintColor: '#94a3b8',
         tabBarLabelStyle: {
           fontFamily: 'Delius-Regular',
@@ -107,116 +109,121 @@ function MainTabs() {
 export default function AppNavigator() {
   return (
     <SafeAreaProvider>
+      <Stack.Navigator screenOptions={{
+           headerStyle: { backgroundColor: '#111' },
+           headerTintColor: '#fff',
+           headerTitleStyle: {
+             fontFamily: "Noto_Sans",
+             fontSize: 18,
+           },
+           headerBackVisible: true, // Show the back icon
+           headerBackTitle: 'back',     // Remove the back title text
+           headerBackButtonMenuEnabled: false,
+         }}>
+        <Stack.Screen name="Splash" component={SplashScreen} options={{ headerShown: false }}/>
+        <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }}/>
+        <Stack.Screen name="ProfileSetup"
+          component={ProfileSetupScreen}
+          options={{
+            title: "Profile Setup",
 
-        <Stack.Navigator screenOptions={{
-             headerStyle: { backgroundColor: '#111' },
-             headerTintColor: '#fff',
-             headerTitleStyle: {
-               fontFamily: "Noto_Sans",
-               fontSize: 18,
-             },
-             headerBackVisible: true, // Show the back icon
-             headerBackTitle: 'back',     // Remove the back title text
-             headerBackButtonMenuEnabled: false,
-           }}>
-          <Stack.Screen name="Splash" component={SplashScreen} options={{ headerShown: false }}/>
-          <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }}/>
-          <Stack.Screen name="ProfileSetup"
-            component={ProfileSetupScreen}
-            options={{
-              title: "Profile Setup",
+          }}
+        />
+        <Stack.Screen name="VehicleInfo"
+          component={VehicleInfoScreen}
+          options={{
+            title: "Vehicle Info",
+            headerStyle: { backgroundColor: '#111' },
+            headerTintColor: '#fff',
+            headerBackVisible: false,
+              headerTitleStyle: {
+                fontFamily: "Noto_Sans",
+                fontSize: 18,
+              },
+          }}
+        />
+        <Stack.Screen name="TermsOfUse"
+          component={TermsOfUseScreen}
+          options={{
+            title: "Terms Of Use",
+            headerStyle: { backgroundColor: '#111' },
+            headerTintColor: '#fff',
+            headerBackVisible: false,
+              headerTitleStyle: {
+                fontFamily: "Noto_Sans",
+                fontSize: 18,
+              },
+          }}
+        />
+        <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }}/>
+        <Stack.Screen
+          name="FindRide"
+          component={FindRideScreen}
+          options={{
+            title: "Find Ride",
+          }}
+        />
+        <Stack.Screen name="RideResults" component={RideResultsScreen} options={{ title: 'Ride Results' }} />
+        <Stack.Screen
+          name="PostRide"
+          component={PostRideScreen}
+          options={{
+            title: "Post Ride",
+          }}
 
-            }}
-          />
-          <Stack.Screen name="VehicleInfo"
-            component={VehicleInfoScreen}
-            options={{
-              title: "Vehicle Info",
-              headerStyle: { backgroundColor: '#111' },
-              headerTintColor: '#fff',
-              headerBackVisible: false,
-                headerTitleStyle: {
-                  fontFamily: "Noto_Sans",
-                  fontSize: 18,
-                },
-            }}
-          />
-          <Stack.Screen name="TermsOfUse"
-            component={TermsOfUseScreen}
-            options={{
-              title: "Terms Of Use",
-              headerStyle: { backgroundColor: '#111' },
-              headerTintColor: '#fff',
-              headerBackVisible: false,
-                headerTitleStyle: {
-                  fontFamily: "Noto_Sans",
-                  fontSize: 18,
-                },
-            }}
-          />
-          <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }}/>
-          <Stack.Screen
-            name="FindRide"
-            component={FindRideScreen}
-            options={{
-              title: "Find Ride",
-            }}
-          />
-          <Stack.Screen
-            name="PostRide"
-            component={PostRideScreen}
-            options={{
-              title: "Post Ride",
-            }}
+        />
+        <Stack.Screen
+          name="NotificationSetup"
+          component={NotificationSetupScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="AppSettingsScreen"
+          component={AppSettingsScreen}
+          options={{
+            title: "Settings",
+          }}
+        />
+        <Stack.Screen
+          name="Profile"
+          component={ProfileScreen}
 
-          />
-          <Stack.Screen
-            name="NotificationSetup"
-            component={NotificationSetupScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="AppSettingsScreen"
-            component={AppSettingsScreen}
-            options={{
-              title: "Settings",
-            }}
-          />
-          <Stack.Screen
-            name="Profile"
-            component={ProfileScreen}
+        />
 
-          />
-
-          <Stack.Screen
-            name="About"
-            component={AboutScreen}
-            options={{
-              title: "About",
-            }}
-          />
-          <Stack.Screen name="Chat"
-            component={ChatScreen}
-            options={{
-              title: "Chat",
-            }}
-          />
-          <Stack.Screen name="NotificationSettings"
-            component={NotificationSettingsScreen}
-            options={{
-              title: "Notification",
-            }}
-          />
-          <Stack.Screen
-            name="ProfileView"
-            component={ProfileViewScreen}
-            options={{
-              title: 'User Profile',
-            }}
-          />
-
-        </Stack.Navigator>
-
+        <Stack.Screen
+          name="About"
+          component={AboutScreen}
+          options={{
+            title: "About",
+          }}
+        />
+        <Stack.Screen name="Chat"
+          component={ChatScreen}
+          options={{
+            title: "Chat",
+          }}
+        />
+        <Stack.Screen name="NotificationSettings"
+          component={NotificationSettingsScreen}
+          options={{
+            title: "Notification",
+          }}
+        />
+        <Stack.Screen
+          name="ProfileView"
+          component={ProfileViewScreen}
+          options={{
+            title: 'User Profile',
+          }}
+        />
+        <Stack.Screen name="RideInfo" component={RideInfoScreen} />
+        <Stack.Screen name="IDVerificationScreen"
+        component={IDVerificationScreen}
+        options={{
+          title: 'Verification',
+        }}
+        />
+      </Stack.Navigator>
     </SafeAreaProvider>
   );
 }

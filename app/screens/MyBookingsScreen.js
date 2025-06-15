@@ -4,6 +4,9 @@ import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firesto
 import { db, auth } from '../../firebase/config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {
+  Button, Box
+} from '@gluestack-ui/themed';
 export default function MyBookingsScreen({ navigation }) {
   const [bookings, setBookings] = useState([]);
   const [showCurrent, setShowCurrent] = useState(true);
@@ -91,7 +94,7 @@ export default function MyBookingsScreen({ navigation }) {
           data={filteredBookings}
           keyExtractor={(item, index) => index.toString()}
           renderItem={({ item }) => (
-            <View style={styles.bookingCard}>
+            <View style={styles.rideCard}>
               {/* From ➡ To Row with Border */}
               <View style={styles.routeHeader}>
                 <View style={styles.routePoint}>
@@ -125,16 +128,16 @@ export default function MyBookingsScreen({ navigation }) {
               {item.status === 'accepted' && (
                 <View style={styles.driverInfo}>
                   <View style={styles.driverRow}>
-                    <Icon name="person-circle-outline" size={20} color="#F1F5F9" />
+                    <Icon name="person-circle-outline" size={20} color="#444" />
                     <Text style={styles.driverName}>{item.driverName}</Text>
                   </View>
-                  <TouchableOpacity
-                    style={styles.chatButton}
-                    onPress={() => navigateToChat(item.rideId, item.driverId)}
-                  >
-                    <Icon name="chatbubble-ellipses-outline" size={18} color="#fff" />
-                    <Text style={styles.chatButtonText}> Chat</Text>
-                  </TouchableOpacity>
+                  {!showCurrent ? ( <Button size="sm" bg="black" action="primary"
+                      onPress={() => navigateToChat(item.rideId, item.driverId)}
+                    >
+                      <Icon name="chatbubble-ellipses-outline" size={18} color="#fff" />
+                      <Text style={styles.chatButtonText}> Chat</Text>
+                    </Button>) : null}
+
                 </View>
               )}
             </View>
@@ -153,15 +156,16 @@ export default function MyBookingsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#FFFDF6" },
-  container: { padding: 20, flex: 1 },
+  safeArea: { flex: 1, backgroundColor: "#FFF" },
+  container: { flex: 1 },
 
   toggleContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#e5e5e5',
     borderRadius: 6,
     overflow: 'hidden',
     marginBottom: 20,
+    marginHorizontal:20,
   },
   toggleButton: {
     flex: 1,
@@ -169,7 +173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   activeToggle: {
-    backgroundColor: '#222831',
+    backgroundColor: '#000',
   },
   toggleText: {
     color: '#000',
@@ -179,74 +183,44 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: 'NotoSans-Bold'
   },
-  bookingCard: {
-    backgroundColor: '#222831',
-    padding: 16,
-    borderRadius: 20,
-    marginBottom: 18,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 4,
+  rideCard: {
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 10,
+    backgroundColor: "#e5e5e5",
+    shadowColor: "#000",
+    shadowRadius: 4.65,
+    elevation: 6,
+    marginHorizontal: 20,
   },
-
   routeHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-    borderColor: '#334155',
-    paddingBottom: 10,
-    marginBottom: 12,
-  },
-
-  routePoint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    maxWidth: '40%',
-  },
-
-  routeLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#E2E8F0',
-    flexShrink: 1,
-  },
-
-  routeArrow: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#475569',
-    marginHorizontal: 10,
-  },
-
-  mapPreview: {
-    backgroundColor: '#1F2937',
-    borderRadius: 12,
-    height: 120,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-
-  mapText: {
-    color: '#94A3B8',
-    fontSize: 14,
-    fontStyle: 'italic',
-  },
-
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "column",
     marginBottom: 8,
-    gap: 4,
   },
-
-  rideMeta: {
+  routePoint: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  routeLabel: {
+    color: "#000",
+    marginLeft: 6,
     fontSize: 14,
-    color: '#94A3B8',
+    fontWeight: 'bold',
+  },
+  routeArrow: {
+    height: 15,
+    width:2,
+    backgroundColor: "#000",
+    marginLeft: -13,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  rideMeta: {
+    fontSize: 13,
+    color: "#444",
     marginLeft: 4,
   },
 
@@ -276,7 +250,7 @@ const styles = StyleSheet.create({
 
   driverInfo: {
     borderTopWidth: 1,
-    borderTopColor: '#334155',
+    borderTopColor: '#545454',
     paddingTop: 10,
     marginTop: 10,
     flexDirection: 'row',
@@ -293,7 +267,7 @@ const styles = StyleSheet.create({
   driverName: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#E5E7EB',
+    color: '#444',
   },
 
   chatButton: {
@@ -314,7 +288,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
     bottom: 30,
-    backgroundColor: '#222831',
+    backgroundColor: '#276ef1',
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 30,

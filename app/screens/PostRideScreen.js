@@ -132,39 +132,39 @@ export default function PostRideScreen({ navigation }) {
           <View style={styles.innerContainer}>
             {/* FROM / TO */}
             <Text style={styles.title}>Travel Itinerary</Text>
-            <Text style={styles.header}>Enter the origin and destination of your trip 🚗 🚗!</Text>
+            <Text style={styles.header}>Enter the origin and destination of your trip!</Text>
             <Text style={styles.header}>Origin</Text>
             <GooglePlacesAutocomplete
               placeholder="From (City)"
               onPress={(data) => setFrom(data.description)}
-              query={{ key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8', language: 'en', types: '(cities)' }}
+              query={{ key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8', language: 'en', types: '(cities)', components: 'country:ca', }}
               fetchDetails
               enablePoweredByContainer={false}
               styles={{
                 container: { ...styles.autocompleteContainer, zIndex: 10 },
                 textInputContainer: styles.autocompleteInputContainer,
                 textInput: styles.autocompleteInput,
-                listView: { backgroundColor: '#1c1c1c' },
+                listView: { backgroundColor: '#fff' },
               }}
               textInputProps={{
-                  placeholderTextColor: '#aaa', // Set your desired hint text color here
+                  placeholderTextColor: '#545454', // Set your desired hint text color here
               }}
             />
             <Text style={styles.header}>Destination</Text>
             <GooglePlacesAutocomplete
               placeholder="To (City)"
               onPress={(data) => setTo(data.description)}
-              query={{ key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8', language: 'en', types: '(cities)' }}
+              query={{ key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8', language: 'en', types: '(cities)', components: 'country:ca', }}
               fetchDetails
               enablePoweredByContainer={false}
               styles={{
                 container: { ...styles.autocompleteContainer, zIndex: 5 },
                 textInputContainer: styles.autocompleteInputContainer,
                 textInput: styles.autocompleteInput,
-                listView: { backgroundColor: '#1c1c1c' },
+                listView: { backgroundColor: '#fff' },
               }}
               textInputProps={{
-                  placeholderTextColor: '#aaa', // Set your desired hint text color here
+                  placeholderTextColor: '#545454', // Set your desired hint text color here
               }}
             />
             <View style={styles.separator} />
@@ -269,7 +269,7 @@ export default function PostRideScreen({ navigation }) {
             />
 
             <TouchableOpacity style={styles.postButton} onPress={handlePostRide}>
-              <Text style={styles.postButtonText}>🚗 Post Ride</Text>
+              <Text style={styles.postButtonText}> Post Ride</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -279,23 +279,25 @@ export default function PostRideScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#FFFDF6" },
+  safeArea: { flex: 1, backgroundColor: "#FFF" },
   scrollContainer: { padding: 20, paddingBottom: 50 },
   innerContainer: { flexGrow: 1 },
   autocompleteContainer: {
-    flex: 0,
     marginBottom: 10,
+    paddingHorizontal: 10,
+    flex: 0
   },
   autocompleteInputContainer: {
-
+    marginBottom: 0,
+    padding: 0,
     borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#fff',
   },
   autocompleteInput: {
     height: 50,
     paddingHorizontal: 10,
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#e5e5e5',
   },
   inlinePickerRow: {
     flexDirection: 'row',
@@ -304,20 +306,24 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   inlineBtn: {
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#000',
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
     marginRight: 10,
   },
   inlineBtnText: {
-    color: '#3B82F6',
+    color: '#fff',
     fontWeight: 'bold',
   },
   inlineTimeText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
+    backgroundColor: '#e5e5e5',
+    borderRadius: 10,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
   },
   inlineChipGroup: {
     flexDirection: 'row',
@@ -325,39 +331,27 @@ const styles = StyleSheet.create({
   },
   inlineChip: {
     flexDirection: 'row',
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
+    backgroundColor: '#e5e5e5',
+    borderRadius: 10,
     paddingVertical: 4,
     paddingHorizontal: 8,
     alignItems: 'center',
     margin: 4,
   },
   inlineChipText: {
-    color: '#fff',
+    color: '#000',
     marginRight: 6,
-  },
-  dateChip: {
-    flexDirection: 'row',
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    margin: 4,
-  },
-  dateChipText: {
-    color: '#fff',
-    marginRight: 6,
+    fontWeight: '500',
   },
   removeText: {
-    color: '#F87171',
+    color: 'red',
     fontWeight: 'bold',
   },
   input: {
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#e5e5e5',
 
   },
   textArea: {
@@ -365,11 +359,11 @@ const styles = StyleSheet.create({
     padding: 12,
     height: 90,
     marginBottom: 10,
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#e5e5e5',
     textAlignVertical: 'top',
   },
   postButton: {
-    backgroundColor: '#222831',
+    backgroundColor: '#000',
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
@@ -382,30 +376,32 @@ const styles = StyleSheet.create({
   },
   toggleRow: {
     flexDirection: 'row',
-    margin: 20,
-    backgroundColor: '#FAF6E9',
-    borderRadius: 12,
+    backgroundColor: '#e5e5e5',
+    borderRadius: 6,
     overflow: 'hidden',
+    marginBottom: 20,
+    marginHorizontal: 20,
   },
   toggleBtn: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 15,
     alignItems: 'center',
   },
   toggleActive: {
-    backgroundColor: '#222831',
+    backgroundColor: '#000',
   },
   toggleText: {
     color: '#000',
-    fontWeight: '600',
+    fontWeight: 'bold',
   },
   toggleTextActive: {
     color: '#fff',
+    fontWeight: 'bold',
   },
   separator: {
     height: 3,
     width: '50%',
-    backgroundColor: '#334155',
+    backgroundColor: '#545454',
     borderRadius: 12,
     marginBottom: 30,
     marginTop: 20,
@@ -414,12 +410,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginBottom: 10,
     marginTop: 25,
-    fontFamily: "DeliusUnicase-Bold",
+    fontWeight: 'bold',
   },
   header: {
     fontSize: 15,
     margin: 10,
-    fontFamily: "Delius-Regular",
-    color: '#393E46'
+    fontWeight: '500',
+    color: '#545454'
   },
 });

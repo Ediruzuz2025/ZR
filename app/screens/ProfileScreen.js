@@ -221,10 +221,10 @@ export default function ProfileScreen({ navigation }) {
           </>
         )}
 
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#B91C1C' }]} onPress={handleLogout}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#276ef1' }]} onPress={handleLogout}>
           <Text style={styles.actionButtonText}>Log Out</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#1E3A8A' }]} onPress={handleDeleteAccount}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#EA2F14', marginBottom:5, }]} onPress={handleDeleteAccount}>
           <Text style={styles.actionButtonText}>Delete Account</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -233,7 +233,7 @@ export default function ProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFDF6' },
+  safeArea: { flex: 1, backgroundColor: '#FFF' },
   container: { padding: 20 },
   userinfo: { alignItems: 'center', marginBottom: 20 },
   avatar: { width: 100, height: 100, borderRadius: 50 },
@@ -252,18 +252,19 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSans-Bold'
   },
   input: {
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#fff',
     color: '#000',
     borderRadius: 10,
+    borderColor: '#000',
+    borderWidth: 1,
     padding: 12,
     marginBottom: 10,
   },
   saveButton: {
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#000',
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
-    marginBottom: 20,
   },
   saveButtonText: {
     color: '#F8FAFC',
@@ -287,11 +288,12 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,
+
   },
   header2: {
     fontSize: 15,
-    margin: 10,
-    fontFamily: "Delius-Regular",
+    fontWeight: 'bold',
+    marginBottom:5,
     color: '#393E46'
   },
 });

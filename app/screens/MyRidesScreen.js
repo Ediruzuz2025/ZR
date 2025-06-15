@@ -10,6 +10,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { sendPushNotification } from '../../utils/notifications';
+import {
+  Button, Box
+} from '@gluestack-ui/themed';
 
 export default function MyRidesScreen({navigation}) {
   const [rides, setRides] = useState([]);
@@ -121,10 +124,10 @@ export default function MyRidesScreen({navigation}) {
 
           <Icon name="time-outline" size={16} color="#94A3B8" style={{ marginLeft: 12 }} />
           <Text style={styles.rideMeta}>{ride.time}</Text>
-        </View>
 
-        {/* Seat Info */}
-        <Text style={styles.rideSeats}>Seats Available: {ride.seatsAvailable}</Text>
+          <Icon name="cash-outline" size={16} color="#16610E" style={{ marginLeft: 12 }} />
+          <Text style={[styles.rideMeta, { color: '#16610E' }]}>{`$${ride.price}`}</Text>
+        </View>
 
         {/* Passengers Section */}
         <View style={styles.passengerSection}>
@@ -133,34 +136,40 @@ export default function MyRidesScreen({navigation}) {
           {ride.passengers.length > 0 ? (
             ride.passengers.map((p, i) => (
               <View key={i} style={styles.passengerItemRow}>
-                <Text style={styles.passengerText}>
-                  • {p.name}{' '}
-                  <Text style={styles[`status_${p.status}`]}>
-                    ({p.status})
-                  </Text>
-                </Text>
+                {/* Passenger Name */}
+                <Text style={styles.passengerText}>• {p.name}</Text>
 
-                <View style={styles.iconGroup}>
+                {/* Status + Edit + Chat Buttons */}
+                <View style={styles.statusAndActions}>
+                  <Text style={styles[`status_${p.status}`]}>({p.status})</Text>
+
                   <TouchableOpacity
+                    onPress={() => {
+                      setSelectedBooking(p);
+                      setModalVisible(true);
+                    }}
+                    style={{ marginLeft: 8 }}
+                  >
+                    <Icon name="create-outline" size={20} color="#000" style={styles.icon} />
+                  </TouchableOpacity>
+                </View>
+                  <Button
+                    size="sm"
+                    bg="black"
+                    action="primary"
                     onPress={() =>
                       navigation.navigate('Chat', {
                         rideId: p.rideId,
                         otherUserId: p.passengerId,
                       })
                     }
+                    style={{ marginLeft: 8 }}
                   >
-                    <Icon name="chatbubble-ellipses-outline" size={20} color="#60A5FA" style={styles.icon} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setSelectedBooking(p);
-                      setModalVisible(true);
-                    }}
-                  >
-                    <Icon name="create-outline" size={20} color="#FBBF24" style={styles.icon} />
-                  </TouchableOpacity>
-                </View>
+                    <Icon name="chatbubble-ellipses-outline" size={16} color="#fff" />
+                    <Text style={styles.chatButtonText}> Chat</Text>
+                  </Button>
               </View>
+
             ))
           ) : (
             <Text style={styles.noPassenger}>No passengers yet.</Text>
@@ -216,13 +225,13 @@ export default function MyRidesScreen({navigation}) {
           renderItem={({ item }) => (
             <RideCard
               ride={item}
-              navigation={navigation} // FIX 1
-              setSelectedBooking={setSelectedBooking} // FIX 2
-              setModalVisible={setModalVisible}       // FIX 2
+              navigation={navigation}
+              setSelectedBooking={setSelectedBooking}
+              setModalVisible={setModalVisible}
             />
           )}
           contentContainerStyle={{ paddingBottom: 40 }}
-          ListEmptyComponent={<Text style={styles.emptyText}>No {tab === 'current' ? 'current' : 'past'} Bookings.</Text>}
+          ListEmptyComponent={<Text style={styles.emptyText}>No {tab === 'current' ? 'current' : 'past'} Rides.</Text>}
         />
 
       </View>
@@ -245,14 +254,14 @@ export default function MyRidesScreen({navigation}) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Change Booking Status</Text>
-            {['accepted', 'pending', 'cancelled'].map(status => (
+            {['accepted', 'cancelled'].map(status => (
               <TouchableOpacity
                 key={status}
                 style={[
                   styles.statusBtn,
-                  status === 'accepted' && { backgroundColor: '#10B981' },
-                  status === 'pending' && { backgroundColor: '#FBBF24' },
-                  status === 'cancelled' && { backgroundColor: '#EF4444' },
+                  status === 'accepted' && { borderColor: '#34D399', borderWidth:1 },
+
+                  status === 'cancelled' && { borderColor: '#EF4444', borderWidth:1 },
                 ]}
                 onPress={() => handleStatusChange(status)}
               >
@@ -276,81 +285,60 @@ export default function MyRidesScreen({navigation}) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#FFFDF6" },
-  container: { flex: 1, padding: 20 },
+  safeArea: { flex: 1, backgroundColor: "#FFF" },
+  container: { flex: 1,},
   rideCard: {
-    backgroundColor: '#222831',
-    padding: 16,
-    borderRadius: 20,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 10,
+    backgroundColor: "#e5e5e5",
+    shadowColor: "#000",
+    shadowRadius: 4.65,
+    elevation: 6,
+    marginHorizontal: 20,
   },
-
   routeHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-    borderColor: '#334155',
-    paddingBottom: 10,
-    marginBottom: 12,
-  },
-
-  routePoint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    maxWidth: '40%',
-  },
-
-  routeLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#E2E8F0',
-    flexShrink: 1,
-  },
-
-  routeArrow: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#475569',
-    marginHorizontal: 10,
-  },
-
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "column",
     marginBottom: 8,
-    gap: 4,
   },
-
-  rideMeta: {
+  routePoint: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  routeLabel: {
+    color: "#000",
+    marginLeft: 6,
     fontSize: 14,
-    color: '#94A3B8',
+    fontWeight: 'bold',
+  },
+  routeArrow: {
+    height: 15,
+    width:2,
+    backgroundColor: "#000",
+    marginLeft: -13,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  rideMeta: {
+    fontSize: 13,
+    color: "#444",
     marginLeft: 4,
   },
 
-  rideSeats: {
-    fontSize: 14,
-    color: '#CBD5E1',
-    marginBottom: 10,
-  },
-
   passengerSection: {
-    marginTop: 12,
+    marginTop: 5,
     borderTopWidth: 1,
-    borderTopColor: '#334155',
+    borderTopColor: '#545454',
     paddingTop: 10,
   },
 
   passengerTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#E2E8F0',
+    color: '#000',
     marginBottom: 6,
   },
 
@@ -358,22 +346,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginVertical: 8,
+  },
+
+  statusAndActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 
   passengerText: {
     fontSize: 14,
-    color: '#F1F5F9',
-    flex: 1,
+    color: '#444',
   },
 
-  iconGroup: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-
-  icon: {
-    padding: 4,
+  chatButtonText: {
+    color: '#fff',
+    fontWeight: '600',
+    marginLeft: 6,
   },
 
   status_accepted: {
@@ -381,7 +370,7 @@ const styles = StyleSheet.create({
   },
 
   status_pending: {
-    color: '#FBBF24',
+    color: '#F97A00',
   },
 
   status_cancelled: {
@@ -402,7 +391,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '85%',
-    backgroundColor: '#1E293B',
+    backgroundColor: '#e5e5e5',
     padding: 25,
     borderRadius: 16,
     alignItems: 'center',
@@ -411,7 +400,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 24,
-    color: '#F8FAFC',
+    color: '#000',
   },
   statusBtn: {
     paddingVertical: 12,
@@ -422,25 +411,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusText: {
-    color: '#fff',
+    color: '#000',
     fontWeight: '600',
     textTransform: 'capitalize',
   },
   cancelBtn: {
-    backgroundColor: '#334155',
+    backgroundColor: '#000',
   },
   cancelText: {
-    color: '#E2E8F0',
+    color: '#fff',
     fontWeight: '600',
   },
 
   // Tab styles
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#e5e5e5',
     borderRadius: 6,
     overflow: 'hidden',
     marginBottom: 20,
+    marginHorizontal: 20,
   },
   tab: {
     flex: 1,
@@ -448,7 +438,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: '#222831',
+    backgroundColor: '#000',
   },
   tabText: {
     color: '#000',
@@ -462,7 +452,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
     bottom: 30,
-    backgroundColor: '#222831',
+    backgroundColor: '#276ef1',
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 30,

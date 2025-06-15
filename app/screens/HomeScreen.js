@@ -9,21 +9,23 @@ import {
   Alert,
   Image,
   FlatList,
-  ActivityIndicator,
+  ActivityIndicator, Dimensions
 } from "react-native";
 import {
-  Button,
+  Button, Box
 } from '@gluestack-ui/themed';
 import { db, auth } from "../../firebase/config";
 import { collection, doc, getDoc, getDocs, query, where, addDoc, serverTimestamp } from "firebase/firestore";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import Icon from "react-native-vector-icons/Ionicons";
-
+import FindRideForm from './FindRideScreen';
+const { height, width } = Dimensions.get('window');
 const HomeScreen = ({ navigation }) => {
-const scaleAnim = useRef(new Animated.Value(1)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
   const [userData, setUserData] = useState(null);
   const [nearbyRides, setNearbyRides] = useState([]);
   const [loadingRides, setLoadingRides] = useState(false);
+
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -139,17 +141,10 @@ const scaleAnim = useRef(new Animated.Value(1)).current;
           </Text>
           <Icon name="time-outline" size={16} color="#94A3B8" style={{ marginLeft: 12 }} />
           <Text style={styles.rideMeta}>{ride.time}</Text>
+          <Icon name="cash-outline" size={16} color="#16610E" style={{ marginLeft: 12 }} />
+          <Text style={[styles.rideMeta, { color: '#16610E' }]}>{`$${ride.price}`}</Text>
+
         </View>
-
-        {/* Seats and Price */}
-        {ride.seatsAvailable !== undefined && (
-          <Text style={styles.details}>Seats Available: {ride.seatsAvailable}</Text>
-        )}
-        {ride.price !== undefined && (
-          <Text style={styles.details}>Price: ${ride.price}</Text>
-        )}
-
-        {ride.notes && <Text style={styles.notes}>Note: {ride.notes}</Text>}
 
         {/* Driver Info and Actions */}
         <View style={styles.driverInfo}>
@@ -158,19 +153,14 @@ const scaleAnim = useRef(new Animated.Value(1)).current;
                 <TouchableOpacity
                   onPress={() => navigation.navigate('ProfileView', { userId: ride.driverId })}
                 >
-                  <Icon name="person-circle-outline" size={20} color="#F1F5F9" />
+                  <Icon name="person-circle-outline" size={20} color="#444" />
                 </TouchableOpacity>
 
                 <Text style={styles.driverName}>{ride.userName}</Text>
             </View>
             {ride.driverId !== auth.currentUser.uid && (
              <>
-               <Button
-                 bg="red"
-                 _pressed={{
-                   bg: 'blue',
-                 }}
-
+               <Button size="sm" bg="black" action="primary"
                 onPress={() =>
                   navigation.navigate('Chat', {
                     rideId: ride.id,
@@ -180,15 +170,13 @@ const scaleAnim = useRef(new Animated.Value(1)).current;
                 <Icon name="chatbubble-ellipses-outline" size={18} color="#fff" />
                 <Text style={styles.chatButtonText}> Chat</Text>
                </Button>
-               <Button size="md" variant="solid" action="primary"  onPress={() => handleRequestRide(ride)}>
+               <Button size="sm" bg="black" action="primary" onPress={() => handleRequestRide(ride)}>
                   <Icon name="id-card-outline" size={18} color="#fff" />
                   <Text style={styles.chatButtonText}> Request</Text>
                </Button>
             </>
             )}
           </View>
-
-
         </View>
       </View>
     );
@@ -241,72 +229,72 @@ const scaleAnim = useRef(new Animated.Value(1)).current;
   return (
     <View style={styles.container}>
       {/* Header Section */}
-      <View style={styles.headerRow}>
-        <TouchableOpacity onPress={() => navigation.navigate("AppSettingsScreen")}>
-          {userData.photoURL ? (
-            <Image source={{ uri: userData.photoURL }} style={styles.avatar} />
-          ) : (
-            <Ionicons name="person-circle-outline" size={50} color="#000" />
-          )}
-        </TouchableOpacity>
-        <View style={styles.headerText}>
-          <Text style={styles.greeting}>Welcome back,</Text>
-          <Text style={styles.name}>
-            {userData.name?.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} 👋
-          </Text>
-        </View>
-      </View>
 
-      {/* Quick Actions */}
-      <View style={styles.quickActionsContainer}>
-        <TouchableOpacity onPress={() => navigation.navigate("FindRide")} style={styles.actionCard}>
-          <Ionicons name="search" size={24} color="#fff" />
-          <Text style={styles.actionLabel}>Find Ride</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("PostRide")} style={styles.actionCard}>
-          <Ionicons name="car" size={24} color="#fff" />
-          <Text style={styles.actionLabel}>Post Ride</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("My Bookings")} style={styles.actionCard}>
-          <Ionicons name="calendar" size={24} color="#fff" />
-          <Text style={styles.actionLabel}>Bookings</Text>
-        </TouchableOpacity>
-      </View>
+        <FlatList
+          ListHeaderComponent={
+            <>
+              {/* Top Header Section */}
+              <View style={{ height: height * 0.4, position: 'relative' }}>
+                <Image
+                  source={require('../../assets/images/car-doodle.png')}
+                  style={styles.topImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.headerRow}>
+                  <Text style={styles.name}>
+                    Hi, {userData.name?.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                  </Text>
+                  <TouchableOpacity onPress={() => navigation.navigate("AppSettingsScreen")}>
+                    {userData.photoURL ? (
+                      <Image source={{ uri: userData.photoURL }} style={styles.avatar} />
+                    ) : (
+                      <View style={styles.initialAvatar}>
+                        <Text style={styles.initialText}>
+                          {userData.name?.charAt(0).toUpperCase() || 'U'}
+                        </Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
 
-      {/* Scrollable content */}
-      <FlatList
-        ListHeaderComponent={
-          <>
-            {/* Tip Section */}
-            <View style={styles.tipCard}>
-              <Text style={styles.tipTitle}>💡 Tip of the Day</Text>
-              <Text style={styles.tipText}>
-                Be Mindful of Schedule, come to pick up location 5-10 minutes before departure!
-              </Text>
-            </View>
+              {/* Form Overlay */}
+              <View style={styles.overlayContainer}>
+                <FindRideForm navigation={navigation} />
+              </View>
 
-            {/* Optional padding between sections */}
-            <View style={{ height: 10 }} />
-            <View style={styles.ridesHeaderContainer}>
+              {/* Rides Header */}
+              <View style={styles.ridesHeaderContainer}>
                 <Ionicons name="car" size={20} color="#000" style={{ marginRight: 8 }} />
-                <Text style={styles.ridesHeaderText}>
-                  Nearby Rides
-                </Text>
-            </View>
-          </>
-        }
-        data={nearbyRides}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <RideCard ride={item} navigation={navigation} />
-        )}
-        ListEmptyComponent={
-          loadingRides ? (
-            <ActivityIndicator size="large" color="#1e293b" style={{ marginTop: 20 }} />
-          ) : null
-        }
-        contentContainerStyle={{ paddingBottom: 100 }}
-      />
+                <Text style={styles.ridesHeaderText}>Nearby Rides</Text>
+              </View>
+            </>
+          }
+          data={nearbyRides}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <RideCard ride={item} navigation={navigation} />
+          )}
+          ListEmptyComponent={
+            loadingRides ? (
+              <ActivityIndicator size="large" color="#1e293b" style={{ marginTop: 20 }} />
+            ) : (
+              <View style={styles.emptyStateContainer}>
+                <Ionicons name="car-outline" size={64} color="#9ca3af" style={{ marginBottom: 16 }} />
+                <Text style={styles.emptyStateText}>No nearby rides found</Text>
+                <Text style={styles.emptyStateSubText}>Try posting a ride or checking back later.</Text>
+              </View>
+            )
+          }
+          contentContainerStyle={{
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            paddingBottom: 100,
+          }}
+          keyboardShouldPersistTaps="handled"
+        />
+
+
     </View>
   );
 
@@ -315,134 +303,108 @@ const scaleAnim = useRef(new Animated.Value(1)).current;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFDF6",
-    paddingTop: 50,
-    paddingHorizontal: 20,
+    backgroundColor: "#fff",
+  },
+  topImage: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
 
-  },
-  backgroundAnimation: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-    zIndex: -1,
-  },
   headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 30,
+    position: 'absolute',
+    paddingTop: 20,
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    zIndex: 10,
   },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 15,
-  },
-  headerText: {
-    flex: 1,
-  },
-  greeting: {
-    fontSize: 16,
-    color: "#333",
-  },
+
   name: {
+    color: '#fff',
     fontSize: 22,
-    fontWeight: "bold",
-    color: "#333",
+    fontWeight: 'bold',
   },
-  roleBadge: {
-    backgroundColor: "#ff8c00",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+
+  avatar: {
+    width: 40,
+    height: 40,
     borderRadius: 20,
   },
-  roleText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  quickActionsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 30,
-  },
-  actionCard: {
-    backgroundColor: "#222831",
-    borderRadius: 12,
-    padding: 15,
-    alignItems: "center",
-    width: "30%",
-    height: 100,
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4.65,
-    elevation: 6,
-  },
-  actionLabel: {
-    color: "#fff",
-    fontSize: 14,
-    marginTop: 8,
-    textAlign: "center",
-  },
-  section: {
-    backgroundColor: "#222831",
-    padding: 15,
-    borderRadius: 12,
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    color: "#fff",
-    fontSize: 18,
-    marginBottom: 10,
-    fontWeight: "bold",
-  },
-  placeholderText: {
-    color: "#aaa",
-    fontSize: 14,
-  },
-  tipCard: {
-    backgroundColor: "#444",
-    padding: 15,
-    borderRadius: 12,
-  },
-  tipTitle: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 6,
-  },
-  tipText: {
-    color: "#ccc",
-    fontSize: 14,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: "#ccc",
-    marginTop: 30,
-    marginBottom: 10,
-  },
-  ridesHeaderContainer: {
-    flexDirection: 'row',
+
+  initialAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#276ef1',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
   },
 
-  ridesHeaderText: {
+  initialText: {
+    color: '#fff',
+    fontWeight: 'bold',
     fontSize: 16,
+  },
+  overlayContainer: {
+    marginTop: -height * 0.2, // pull it slightly up into the header section
+    marginHorizontal: '5%',
+    backgroundColor: '#e5e5e5',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 5,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  emptyStateContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 50,
+  },
+
+  emptyStateText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#6b7280', // gray-500
+  },
+
+  emptyStateSubText: {
+    fontSize: 14,
+    color: '#9ca3af', // gray-400
+    marginTop: 4,
+    textAlign: 'center',
+    paddingHorizontal: 20,
+  },
+  ridesHeaderContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 5, // 8% of screen height, adjust as needed
+      marginBottom: 12,
+      paddingHorizontal: 20,
+  },
+  ridesHeaderText: {
+    fontSize: 20,
     fontWeight: '600',
     color: '#000',
   },
-
   rideCard: {
     padding: 12,
     borderRadius: 10,
     marginBottom: 10,
-    backgroundColor: "#222831",
+    backgroundColor: "#e5e5e5",
     shadowColor: "#000",
     shadowRadius: 4.65,
     elevation: 6,
+    marginHorizontal: 20,
   },
-
   routeHeader: {
     flexDirection: "column",
     marginBottom: 8,
@@ -452,14 +414,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   routeLabel: {
-    color: "#fff",
+    color: "#000",
     marginLeft: 6,
     fontSize: 14,
+    fontWeight: 'bold',
   },
   routeArrow: {
     height: 15,
-    width:4,
-    backgroundColor: "#fff",
+    width:2,
+    backgroundColor: "#000",
     marginLeft: -13,
   },
   metaRow: {
@@ -469,19 +432,8 @@ const styles = StyleSheet.create({
   },
   rideMeta: {
     fontSize: 13,
-    color: "#ccc",
+    color: "#444",
     marginLeft: 4,
-  },
-  details: {
-    fontSize: 13,
-    color: "#ccc",
-    marginBottom: 2,
-  },
-  notes: {
-    fontSize: 13,
-    fontStyle: "italic",
-    color: "#aaa",
-    marginTop: 4,
   },
   driverInfo: {
     marginTop: 8,
@@ -496,7 +448,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   driverName: {
-    color: "#fff",
+    color: "#444",
     marginLeft: 6,
     fontSize: 14,
   },

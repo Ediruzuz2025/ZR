@@ -157,14 +157,13 @@ export default function InboxScreen() {
 
   return (
     <View style={styles.container}>
-
       <View style={styles.toggleRow}>
         <TouchableOpacity
           onPress={() => setShowArchived(false)}
           style={[styles.toggleBtn, !showArchived && styles.toggleActive]}
         >
           <Text style={[styles.toggleText, !showArchived && styles.toggleTextActive]}>
-            💬 Active Chats
+            Active Chats
           </Text>
         </TouchableOpacity>
 
@@ -173,12 +172,10 @@ export default function InboxScreen() {
           style={[styles.toggleBtn, showArchived && styles.toggleActive]}
         >
           <Text style={[styles.toggleText, showArchived && styles.toggleTextActive]}>
-            📦 Archived Chats
+            Archived Chats
           </Text>
         </TouchableOpacity>
       </View>
-
-
       <SwipeListView
         data={chats}
         renderItem={renderItem}
@@ -198,13 +195,13 @@ export default function InboxScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFDF6',
+    backgroundColor: '#FFF',
     paddingHorizontal: 10,
     paddingTop: 10,
   },
   toggleRow: {
     flexDirection: 'row',
-    backgroundColor: '#FAF6E9',
+    backgroundColor: '#e5e5e5',
     borderRadius: 6,
     overflow: 'hidden',
     marginTop: 50,
@@ -218,7 +215,7 @@ const styles = StyleSheet.create({
   },
 
   toggleActive: {
-    backgroundColor: '#222831',
+    backgroundColor: '#000',
   },
 
   toggleText: {
@@ -228,7 +225,7 @@ const styles = StyleSheet.create({
   },
 
   toggleTextActive: {
-    color: '#F8FAFC',
+    color: '#fff',
     fontFamily: 'NotoSans-Bold',
     fontWeight: 'bold',
   },
@@ -236,7 +233,7 @@ const styles = StyleSheet.create({
   chatItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFDF6',
+    backgroundColor: '#FFF',
     paddingVertical: 12,
     paddingHorizontal: 10,
     borderBottomColor: '#334155',
@@ -285,7 +282,7 @@ const styles = StyleSheet.create({
   },
   rowBack: {
     alignItems: 'center',
-    backgroundColor: '#FFFDF6',
+    backgroundColor: '#FFF',
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -302,7 +299,7 @@ const styles = StyleSheet.create({
 
   },
   backRightBtnLeft: {
-    backgroundColor: '#4B5563',
+    backgroundColor: '#545454',
     right: 75,
   },
   backRightBtnRight: {

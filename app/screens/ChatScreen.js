@@ -31,59 +31,80 @@ import { useNavigation } from '@react-navigation/native';
 import { sendPushNotification } from '../../utils/notifications';
 
 
-export default function ChatScreen({ route }) {
+export default function ChatScreen({ route, navigation }) {
   const { rideId, otherUserId } = route.params;
   const currentUserId = auth.currentUser.uid;
-  const navigation = useNavigation();
-
-  const chatId =
-    currentUserId < otherUserId
-      ? `${rideId}_${currentUserId}_${otherUserId}`
-      : `${rideId}_${otherUserId}_${currentUserId}`;
-
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [userProfiles, setUserProfiles] = useState({});
+  const otherUserProfile = userProfiles[otherUserId] || {};
+  const otherUserName = otherUserProfile.name || 'Unknown';
+  const otherUserPhotoURL = otherUserProfile.photoURL || null;
+  const isVerified = otherUserProfile.isVerified;
+  const chatId = currentUserId < otherUserId ? `${rideId}_${currentUserId}_${otherUserId}` : `${rideId}_${otherUserId}_${currentUserId}`;
+  const [rideData, setRideData] = useState(null);
+
+  useEffect(() => {
+    const fetchRideData = async () => {
+      try {
+        const rideDoc = await getDoc(doc(db, 'rides', rideId));
+        if (rideDoc.exists()) {
+          setRideData(rideDoc.data());
+        }
+      } catch (err) {
+        console.warn('Failed to load ride info:', err);
+      }
+    };
+    fetchRideData();
+  }, [rideId]);
+
+  useEffect(() => {
+    const fetchUserProfiles = async () => {
+      const userIds = [currentUserId, otherUserId];
+      const newProfiles = {};
+
+      await Promise.all(userIds.map(async (uid) => {
+        try {
+          const userRef = doc(db, 'users', uid);
+          const docSnap = await getDoc(userRef);
+          if (docSnap.exists()) {
+            const userData = docSnap.data();
+            newProfiles[uid] = {
+              photoURL: userData.photoURL || null,
+              name: userData.name || '',
+              isVerified: userData.isVerified || false,
+            };
+          }
+        } catch (err) {
+          console.warn(`Failed to fetch user profile for ${uid}`, err);
+        }
+      }));
+
+      setUserProfiles((prev) => ({
+        ...prev,
+        ...newProfiles,
+      }));
+    };
+
+    fetchUserProfiles();
+  }, [currentUserId, otherUserId]);
+
 
   useEffect(() => {
     const messagesRef = collection(db, 'chats', chatId, 'messages');
     const q = query(messagesRef, orderBy('timestamp', 'desc'));
 
-    const unsubscribe = onSnapshot(q, async (snapshot) => {
+    const unsubscribe = onSnapshot(q, (snapshot) => {
       const msgs = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
       }));
-
-      // Collect senderIds not already fetched
-      const unknownSenderIds = new Set();
-      msgs.forEach((msg) => {
-        if (!userProfiles[msg.senderId]) {
-          unknownSenderIds.add(msg.senderId);
-        }
-      });
-
-      // Fetch all unknown sender profiles in parallel
-      const newProfiles = { ...userProfiles };
-      await Promise.all(
-        Array.from(unknownSenderIds).map(async (uid) => {
-          try {
-            const docSnap = await getDoc(doc(db, 'users', uid));
-            if (docSnap.exists()) {
-              newProfiles[uid] = docSnap.data().photoURL || null;
-            }
-          } catch (err) {
-            console.warn(`Failed to fetch profile for user ${uid}`, err);
-          }
-        })
-      );
-
-      setUserProfiles(newProfiles);
       setMessages(msgs);
     });
 
     return () => unsubscribe();
   }, [chatId]);
+
 
 
   useEffect(() => {
@@ -226,7 +247,9 @@ export default function ChatScreen({ route }) {
 
   const renderMessage = ({ item }) => {
     const isCurrentUser = item.senderId === currentUserId;
-    const profilePic = userProfiles[item.senderId];
+    const profileData = userProfiles[item.senderId] || {};
+    const profilePic = profileData.photoURL;
+    const senderName = profileData.name;
     const isLocation = item.location;
 
     return (
@@ -236,9 +259,19 @@ export default function ChatScreen({ route }) {
           isCurrentUser ? styles.sentContainer : styles.receivedContainer,
         ]}
       >
-        {!isCurrentUser && profilePic && (
-          <Image source={{ uri: profilePic }} style={styles.avatar} />
-        )}
+      <TouchableOpacity
+        onPress={() => navigation.navigate('ProfileView', { userId: item.senderId })}
+      >
+       {!isCurrentUser && (
+         profilePic ? (
+           <Image source={{ uri: profilePic }} style={styles.avatar} />
+         ) : (
+           <View style={styles.avatar}>
+             <Text style={styles.initials}>{getInitials(senderName || 'U')}</Text>
+           </View>
+         )
+       )}
+      </TouchableOpacity>
         <View
           style={[
             styles.message,
@@ -262,20 +295,82 @@ export default function ChatScreen({ route }) {
             <Text style={styles.messageText}>{item.message}</Text>
           )}
         </View>
-        {isCurrentUser && profilePic && (
-          <Image source={{ uri: profilePic }} style={styles.avatar} />
-        )}
+        <TouchableOpacity
+          onPress={() => navigation.navigate('ProfileView', { userId: item.senderId })}
+        >
+       {isCurrentUser && (
+         profilePic ? (
+           <Image source={{ uri: profilePic }} style={styles.avatar} />
+         ) : (
+           <View style={styles.avatar}>
+             <Text style={styles.initials}>{getInitials(senderName || 'U')}</Text>
+           </View>
+         )
+       )}
+        </TouchableOpacity>
       </View>
     );
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={90}
+
+  <KeyboardAvoidingView
+    style={styles.container}
+    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    keyboardVerticalOffset={90}
+  >
+    <View style={styles.headerWrapper}>
+      {/* User Info */}
+      <View style={styles.userInfoRow}>
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('ProfileView', { userId: otherUserId })
+          }
+        >
+          {otherUserPhotoURL ? (
+            <Image source={{ uri: otherUserPhotoURL }} style={styles.headerAvatar} />
+          ) : (
+            <View style={styles.headerAvatar}>
+              <Text style={styles.headerInitials}>{getInitials(otherUserName)}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
+        <View style={styles.nameRow}>
+          <Text style={styles.userName}>{otherUserName}</Text>
+            {!isVerified && (
+              <View style={styles.verifiedBadge}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={16}
+                  color="#276EF1"
+                  style={styles.verificationIcon}
+                />
+                <Text style={styles.verifiedText}>Verified profile</Text>
+              </View>
+            )}
+        </View>
+      </View>
+
+      {/* Ride Info */}
+      <TouchableOpacity
+        onPress={() => navigation.navigate('RideInfo', { rideId: rideId })}
       >
+        <View style={styles.rideInfoBox}>
+          <Text style={styles.routeText}>{rideData?.from} → {rideData?.to}</Text>
+          <Text style={styles.dateText}>
+            {rideData?.date ? formatDateUTC(rideData.date) : 'Date not available'}
+          </Text>
+          {rideData?.vehicleInfo && (
+            <Text style={styles.vehicleText}>
+              {rideData.vehicleInfo.make} {rideData.vehicleInfo.model} ({rideData.vehicleInfo.plateNumber})
+            </Text>
+          )}
+        </View>
+      </TouchableOpacity>
+
+    </View>
+      <SafeAreaView style={styles.safeArea}>
         <FlatList
           data={messages}
           renderItem={renderMessage}
@@ -285,7 +380,7 @@ export default function ChatScreen({ route }) {
 
         <View style={styles.inputContainer}>
           <TouchableOpacity onPress={sendLocation} style={{ marginRight: 8 }}>
-            <Ionicons name="location-outline" size={20} color="#38BDF8" />
+            <Ionicons name="location-outline" size={20} color="#276ef1" />
           </TouchableOpacity>
           <TextInput
             style={styles.input}
@@ -298,19 +393,37 @@ export default function ChatScreen({ route }) {
             <Ionicons name="send" size={20} color="#F8FAFC" />
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
+
   );
 }
+
+function getInitials(name) {
+  const names = name.trim().split(' ');
+  if (names.length === 0) return 'U';
+  if (names.length === 1) return names[0][0].toUpperCase();
+  return (names[0][0] + names[1][0]).toUpperCase();
+}
+
+  const formatDateUTC = (date) => {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(date));
+  };
+
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFDF6',
+    backgroundColor: '#e5e5e5',
+    paddingHorizontal: 10,
   },
   container: {
     flex: 1,
-    paddingHorizontal: 15,
     paddingBottom: 10,
   },
   messageContainer: {
@@ -330,21 +443,21 @@ const styles = StyleSheet.create({
     maxWidth: '70%',
   },
   sentMessage: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#276ef1',
     marginLeft: 8,
   },
   receivedMessage: {
-    backgroundColor: '#1E293B',
+    backgroundColor: '#545454',
     marginRight: 8,
   },
   messageText: {
-    color: '#F8FAFC',
+    color: '#fff',
     fontSize: 15,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#000',
     borderRadius: 18,
     paddingHorizontal: 12,
     paddingVertical: 12,
@@ -356,10 +469,99 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
   },
   avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#334155',
-    marginHorizontal: 5,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#276ef1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 4,
   },
+  initials: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  headerWrapper: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    backgroundColor: '#fff',
+    padding: 10,
+  },
+
+  userInfoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+
+  headerAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#276ef1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+
+  headerInitials: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 8,
+    backgroundColor: '#E0F2FE',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+
+  verificationIcon: {
+    marginRight: 4,
+  },
+
+  verifiedText: {
+    fontSize: 11,
+    color: '#276EF1',
+    fontWeight: '500',
+  },
+  userName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#111',
+  },
+
+  rideInfoBox: {
+    backgroundColor: '#e5e5e5',
+    borderRadius: 10,
+    padding: 10,
+  },
+
+  routeText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0F172A',
+  },
+
+  dateText: {
+    fontSize: 12,
+    color: '#475569',
+    marginTop: 4,
+  },
+
+  vehicleText: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 2,
+  },
+
+
 });

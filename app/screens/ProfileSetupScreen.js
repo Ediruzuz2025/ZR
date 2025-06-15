@@ -1,27 +1,19 @@
-import React, { useState,useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  View, TextInput, Switch,
-  StyleSheet, Image, Alert, ActivityIndicator, TouchableOpacity,
+  View, TextInput, Switch, StyleSheet, Image,
+  Alert, ActivityIndicator, TouchableOpacity,
+  KeyboardAvoidingView, Platform, ScrollView
 } from 'react-native';
 import {
-  Box,
-  VStack,
-  Input,
-  Button,
-  Text,
-  Divider,
-  HStack,
-  Pressable,
-  FormControl,
-  Checkbox,
-  Icon, Heading
+  Box, VStack, Input, Button, Text, Divider,
+  FormControl, Heading
 } from '@gluestack-ui/themed';
 import { auth, db, storage } from '../../firebase/config';
-import { doc, setDoc, serverTimestamp, getDoc } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, serverTimestamp, getDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Ionicons from "react-native-vector-icons/Ionicons";
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 
 export default function ProfileSetupScreen({ navigation }) {
@@ -32,7 +24,6 @@ export default function ProfileSetupScreen({ navigation }) {
   const [isDriver, setIsDriver] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isNameProvided, setIsNameProvided] = useState(false);
-
   const googlePlacesRef = useRef();
 
   useEffect(() => {
@@ -97,18 +88,39 @@ export default function ProfileSetupScreen({ navigation }) {
         photoURL = await uploadImageAsync(photo);
       }
 
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        name,
-        phone,
-        location,
-        photoURL,
-        roles: {
-          isDriver,
-          isPassenger: true
-        },
-        createdAt: serverTimestamp(),
-      });
+      const userRef = doc(db, "users", user.uid);
+      const docSnap = await getDoc(userRef);
+
+      if (docSnap.exists()) {
+        await updateDoc(userRef, {
+          name,
+          phone,
+          location,
+          ...(photoURL && { photoURL }),
+          roles: {
+            isDriver,
+            isPassenger: true,
+          },
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email || '',
+          name,
+          phone,
+          location,
+          photoURL,
+          roles: {
+            isDriver,
+            isPassenger: true,
+          },
+          vehicleInfo: {},
+          rating: 'n/a',
+          createdAt: serverTimestamp(),
+          expoPushToken: null,
+        });
+      }
 
       navigation.replace(isDriver ? 'VehicleInfo' : 'TermsOfUse');
     } catch (error) {
@@ -120,9 +132,18 @@ export default function ProfileSetupScreen({ navigation }) {
   };
 
   return (
-    <>
-          <Box height={200} bg="#0f0f0f"> {/* Bright greenish background */}
-            {/* Avatar and Name */}
+
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={100}
+      >
+        <ScrollView
+          style={{ flex: 1, backgroundColor: 'white' }}
+          contentContainerStyle={{ paddingBottom: 60 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Box height={200} bg="#0f0f0f">
             <VStack alignItems="center" mt="$8">
               <TouchableOpacity onPress={pickPhoto}>
                 {photo ? (
@@ -131,88 +152,83 @@ export default function ProfileSetupScreen({ navigation }) {
                   <Ionicons name="person-circle-outline" size={100} color="#fff" />
                 )}
               </TouchableOpacity>
-              <Text textAlign="center" color="$coolGray600" mb="$4">Upload Profile Picture</Text>
+              <Text textAlign="center" color="$coolGray600" mb="$4">
+                Upload Profile Picture
+              </Text>
             </VStack>
           </Box>
 
-          {/* Bottom Drawer-like white box */}
           <Box
-            flex={1}
             px="$6"
             py="$6"
             bg="$white"
             borderTopLeftRadius="$3xl"
             borderTopRightRadius="$3xl"
-            mt="-20" // overlap effect
-
+            mt="-20"
           >
+            <Heading size="2xl" mb="$10" textAlign="center">
+              Complete Your Profile
+            </Heading>
 
-            <Heading size="2xl" mb="$10" textAlign="center">Complete Your Profile</Heading>
             {!isNameProvided ? (
-              <>
-
-                <FormControl w="100%" mb="10" >
-                    <FormControl.Label>
-                      <Text fontWeight="$bold" color="$black">Username</Text>
-                    </FormControl.Label>
-
-                     <Input variant="outline" size="lg" bg="$white">
-                       <Input.Input
-                         placeholder="Enter your Name."
-                         placeholderTextColor="$coolGray400"
-                         value={name}
-                         onChangeText={setName}
-
-                       />
-                     </Input>
-                </FormControl>
-              </>
+              <FormControl w="100%" mb="$6">
+                <FormControl.Label>
+                  <Text fontWeight="$bold" color="$black">Username</Text>
+                </FormControl.Label>
+                <Input variant="outline" size="lg" bg="$white">
+                  <Input.Input
+                    placeholder="Enter your Name."
+                    placeholderTextColor="$coolGray400"
+                    value={name}
+                    onChangeText={setName}
+                  />
+                </Input>
+              </FormControl>
             ) : (
-              <Text style={styles.greeting}>Hi {name}</Text>
+              <Text style={styles.greeting}>Hi, {name}</Text>
             )}
-            <FormControl w="100%" mb="10">
-                <FormControl.Label>
-                  <Text fontWeight="$bold" color="$black">Phone number</Text>
-                </FormControl.Label>
 
-                 <Input variant="outline" size="lg" bg="$white">
-                   <Input.Input
-                     placeholder="Enter your Phone number."
-                     placeholderTextColor="$coolGray400"
-                     value={phone}
-                     onChangeText={setPhone}
-                     keyboardType="phone-pad"
-                   />
-                 </Input>
-            </FormControl>
-            <Divider className="my-0.5" mb="20" mt="20"/>
-            <FormControl w="100%" >
-                <FormControl.Label>
-                  <Text fontWeight="$bold" color="$black">City</Text>
-                </FormControl.Label>
-
-                 <GooglePlacesAutocomplete
-                   ref={googlePlacesRef}
-                   placeholder="Enter your City"
-                   fetchDetails={true}
-                   onPress={(data) => setLocation(data.description)}
-                   query={{
-                     key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8',
-                     language: 'en',
-                     types: '(cities)',
-                   }}
-                   styles={{
-                     container: { ...styles.autocompleteContainer, zIndex: 10 },
-                     textInputContainer: styles.autocompleteInputContainer,
-                     textInput: styles.autocompleteInput,
-                     listView: { backgroundColor: '#FFF' },
-                   }}
-                   textInputProps={{ placeholderTextColor: '#aaa' }}
-                 />
+            <FormControl w="100%" mb="$6">
+              <FormControl.Label>
+                <Text fontWeight="$bold" color="$black">Phone number</Text>
+              </FormControl.Label>
+              <Input variant="outline" size="lg" bg="$white">
+                <Input.Input
+                  placeholder="Enter your Phone number."
+                  placeholderTextColor="$coolGray400"
+                  value={phone}
+                  onChangeText={setPhone}
+                  keyboardType="phone-pad"
+                />
+              </Input>
             </FormControl>
 
+            <FormControl w="100%" mb="$6">
+              <FormControl.Label>
+                <Text fontWeight="$bold" color="$black">City</Text>
+              </FormControl.Label>
 
-
+              <GooglePlacesAutocomplete
+                ref={googlePlacesRef}
+                placeholder="Enter your City"
+                fetchDetails={true}
+                onPress={(data) => setLocation(data.description)}
+                query={{ key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8', language: 'en', types: '(cities)', components: 'country:ca', }}
+                enablePoweredByContainer={false}
+                textInputProps={{ placeholderTextColor: '#545454' }}
+                styles={{
+                  container: { marginBottom: 10, paddingHorizontal: 10, flex: 0, borderBottomWidth:1, borderColor:'#e5e5e5' },
+                  textInputContainer: {
+                    marginBottom: 0,
+                    padding: 0,
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                    backgroundColor: '#fff',
+                  },
+                  listView: { backgroundColor: '#fff' },
+                }}
+              />
+            </FormControl>
 
             <View style={styles.switchRow}>
               <Text style={styles.switchT}>I can offer rides</Text>
@@ -223,57 +239,29 @@ export default function ProfileSetupScreen({ navigation }) {
               <ActivityIndicator size="large" color="#3B82F6" style={{ marginTop: 20 }} />
             ) : (
               <Button bg="$black" size="lg" w="100%" action="primary" onPress={handleSave}>
-               <Text color="$white" fontWeight="$bold">
-                Next
-               </Text>
+                <Text color="$white" fontWeight="$bold">Next</Text>
               </Button>
             )}
           </Box>
-    </>
-  );
+        </ScrollView>
+      </KeyboardAvoidingView>
 
+  );
 }
 
 const styles = StyleSheet.create({
-
-  title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    alignSelf: 'center'
-  },
   greeting: {
-    fontSize: 25,
-    margin: 10,
-    fontFamily: "Delius-Regular",
-  },
-  autocompleteContainer: {
-    flex: 0,
-    marginBottom: 10,
-  },
-  autocompleteInputContainer: {
-    borderRadius: 3,
-    borderBottomWidth:1,
-    borderColor: 'coolGray500',
-    overflow: 'hidden',
-    backgroundColor: '#FFF',
-  },
-  autocompleteInput: {
-    height: 40,
-    paddingHorizontal: 10,
-    backgroundColor: 'fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+    color:'#000',
+    marginBottom: 20,
+    textAlign: 'center',
   },
   image: {
     width: 100,
     height: 100,
     borderRadius: 20,
     margin: 10,
-  },
-  uploadTextLabel: {
-    marginVertical: 5,
-    color: '#666',
-    fontSize: 14,
-    alignSelf: 'center'
   },
   switchT: {
     fontWeight: 'bold',
@@ -283,8 +271,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 20,
+    marginVertical: 20,
   },
-
 });

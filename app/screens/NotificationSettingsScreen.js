@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFF',
     padding: 20,
+
   },
   header: {
     fontSize: 24,
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderColor: '#545454',
+    borderColor: '#e5e5e5',
     borderRadius: 12,
     backgroundColor: '#fff',
     overflow: 'hidden',
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#545454',
+    backgroundColor: '#e5e5e5',
     marginHorizontal: 34,
   },
 });

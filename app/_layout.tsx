@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import "@/global.css"; // only if using with web or CSS-in-JS
-import { GluestackUIProvider, Text } from "@gluestack-ui/themed";
-import { config } from "../gluestack-ui.config";
 import AppNavigator from "./navigation/AppNavigator";
 import 'react-native-get-random-values';
 import * as Font from "expo-font";
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-
+import { StripeProvider } from '@stripe/stripe-react-native';
+import {
+  Text,
+} from "react-native";
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -59,15 +59,19 @@ export default function RootLayout() {
 
   if (!fontsLoaded) {
     return (
-      <GluestackUIProvider config={config}>
+
         <Text>Loading...</Text>
-      </GluestackUIProvider>
+
     );
   }
 
   return (
-    <GluestackUIProvider config={config}>
+    <StripeProvider
+      publishableKey="pk_test_51RaNgVGPmI4qbSqkx0KTVWpzXRmVXNIrazKGnhoe2U9ZfVTXDxUk3o6TGVQv8xx0LRK1eH3kr4KwEQlugvN1fQ0700h0m4wOWm"
+    >
+
       <AppNavigator />
-    </GluestackUIProvider>
+
+    </StripeProvider>
   );
 }

@@ -22,31 +22,57 @@ export default function AboutScreen() {
          ZuzuRide is a community-powered ride sharing app that helps travelers connect with drivers going the same way. Post your route or hop in with someone already headed your way.
         </Text>
       </View>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Our Shared Principles </Text>
+        <Text style={styles.paragraph}>
+         1. Respect & Courtesy – treat every rider and driver with politeness, patience, and inclusivity.
+        </Text>
+        <Text style={styles.paragraph}>
+         2. Safety First – obey traffic laws, wear seat belts, and keep vehicles road-worthy.
+        </Text>
+        <Text style={styles.paragraph}>
+         3. Transparent Communication – confirm meeting points, timing, and preferences (music, breaks, pets) before the ride.
+        </Text>
+        <Text style={styles.paragraph}>
+         4. Fair Compensation – fares never exceed the CRA mileage cap; platform fees are disclosed up-front.
+        </Text>
+        <Text style={styles.paragraph}>
+         5. Environmental Responsibility – carpool to reduce congestion and carbon footprint.
+        </Text>
+      </View>
       {/* Credits or Developer Info */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Team members</Text>
         <Text style={styles.paragraph}>Aman Singh</Text>
-        <Text style={styles.link} onPress={() => Linking.openURL('mailto:aps6mtr@gmail.com')}>
-          aps6mtr@gmail.com
-        </Text>
         <Text style={styles.paragraph}>Don MacGregor</Text>
-        <Text style={styles.link} onPress={() => Linking.openURL('mailto:don.macgregor5@gmail.com')}>
-          don.macgregor5@gmail.com
-        </Text>
+        <Text style={styles.paragraph}>Support Email: <Text style={styles.link} onPress={() => Linking.openURL('mailto:support@zuzuride.com')}>
+          support@zuzuride.com
+        </Text> </Text>
       </View>
       {/* Legal / Policies */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Legal</Text>
+        <Text style={styles.sectionTitle}>Legal Documents</Text>
         <Text
           style={styles.link}
-          onPress={() => Linking.openURL('https://www.termsfeed.com/live/13028273-5926-4ab5-8519-19157f72288f')}
+          onPress={() => Linking.openURL('https://zuzuride.com/privacy-policy')}
         >
           Privacy Policy
         </Text>
-
+        <Text
+          style={styles.link}
+          onPress={() => Linking.openURL('https://zuzuride.com/community-agreement')}
+        >
+          Community Agreement
+        </Text>
+        <Text
+          style={styles.link}
+          onPress={() => Linking.openURL('https://zuzuride.com/terms-of-service')}
+        >
+          Terms of Service
+        </Text>
       </View>
       {/* Footer */}
-      <Text style={styles.footer}>© 2025 Skip the Drive. All rights reserved.</Text>
+      <Text style={styles.footer}>© 2025 ZuzuRide. All rights reserved.</Text>
     </ScrollView>
   );
 }
@@ -103,6 +129,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 13,
     color: '#94A3B8',
-    marginTop: 40,
+    marginBottom: 20,
   },
 });

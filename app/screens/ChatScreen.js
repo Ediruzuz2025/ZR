@@ -419,7 +419,7 @@ function getInitials(name) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#e5e5e5',
+    backgroundColor: '#fff',
     paddingHorizontal: 10,
   },
   container: {
@@ -467,6 +467,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     color: '#F8FAFC',
+    fontWeight:'600',
   },
   avatar: {
     width: 40,

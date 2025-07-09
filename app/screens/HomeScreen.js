@@ -11,20 +11,28 @@ import {
   FlatList,
   ActivityIndicator, Dimensions
 } from "react-native";
-import {
-  Button, Box
-} from '@gluestack-ui/themed';
-import { db, auth } from "../../firebase/config";
+import { db, auth, functions } from "../../firebase/config";
 import { collection, doc, getDoc, getDocs, query, where, addDoc, serverTimestamp } from "firebase/firestore";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import Icon from "react-native-vector-icons/Ionicons";
-import FindRideForm from './FindRideScreen';
+import FindRideForm from './passenger/FindRideScreen';
+
+import RideCard from '../components/RideCard';
+
+import { httpsCallable } from 'firebase/functions';
+import { useStripe } from '@stripe/stripe-react-native';
+import { CardField } from '@stripe/stripe-react-native';
+
+import { handleRequestRide } from '../../utils/handleRequestRide';
+
 const { height, width } = Dimensions.get('window');
 const HomeScreen = ({ navigation }) => {
-  const scaleAnim = useRef(new Animated.Value(1)).current;
   const [userData, setUserData] = useState(null);
   const [nearbyRides, setNearbyRides] = useState([]);
   const [loadingRides, setLoadingRides] = useState(false);
+  const { initPaymentSheet, presentPaymentSheet } = useStripe();
+  const { confirmPayment } = useStripe();
+
 
 
   useEffect(() => {
@@ -41,146 +49,6 @@ const HomeScreen = ({ navigation }) => {
     fetchUser();
   }, []);
 
-  const handleRequestRide = async (ride) => {
-    if (ride.driverId === auth.currentUser.uid) {
-      alert("You cannot request your own ride.");
-      return;
-    }
-
-    try {
-      // Check if the user has already requested this ride
-      const existingBookingSnapshot = await getDocs(
-        query(
-          collection(db, 'bookings'),
-          where('rideId', '==', ride.id),
-          where('passengerId', '==', auth.currentUser.uid)
-        )
-      );
-
-      if (!existingBookingSnapshot.empty) {
-        alert("You've already requested this ride.");
-        return;
-      }
-
-      // Check if ride is full
-      const acceptedBookingsSnapshot = await getDocs(
-        query(
-          collection(db, 'bookings'),
-          where('rideId', '==', ride.id),
-          where('status', '==', 'accepted')
-        )
-      );
-
-      if (acceptedBookingsSnapshot.size >= ride.seatsAvailable) {
-        alert('This ride is already full.');
-        return;
-      }
-
-      // Create new booking
-      await addDoc(collection(db, 'bookings'), {
-        rideId: ride.id,
-        passengerId: auth.currentUser.uid,
-        driverId: ride.driverId,
-        status: 'pending',
-        createdAt: serverTimestamp(),
-      });
-
-      // Notify driver
-      const driverDoc = await getDoc(doc(db, 'users', ride.driverId));
-      if (driverDoc.exists()) {
-        const driverData = driverDoc.data();
-        const pushToken = driverData.expoPushToken;
-
-        if (pushToken) {
-          await sendPushNotification(
-            pushToken,
-            'New Ride Request',
-            `Someone has requested a ride from ${ride.from} to ${ride.to}.`,
-            { rideId: ride.id }
-          );
-        }
-      }
-
-      alert('Your ride request has been sent!');
-    } catch (error) {
-      console.error('Booking error:', error);
-      alert('Unable to request ride at the moment.');
-    }
-  };
-
-  const formatDateUTC = (date) => {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(date));
-  };
-
-  const RideCard = ({ ride, navigation }) => {
-    return (
-      <View style={styles.rideCard}>
-        {/* Route Info */}
-        <View style={styles.routeHeader}>
-          <View style={styles.routePoint}>
-            <Icon name="ellipse" size={10} color="#60A5FA" />
-            <Text style={styles.routeLabel}>{ride.fromCity}</Text>
-          </View>
-          <View style={styles.routeArrow} />
-          <View style={styles.routePoint}>
-            <Icon name="location" size={14} color="#34D399" />
-            <Text style={styles.routeLabel}>{ride.toCity}</Text>
-          </View>
-        </View>
-
-        {/* Date & Time */}
-        <View style={styles.metaRow}>
-          <Icon name="calendar-outline" size={16} color="#94A3B8" />
-          <Text style={styles.rideMeta}>
-            {formatDateUTC(ride.date)}
-          </Text>
-          <Icon name="time-outline" size={16} color="#94A3B8" style={{ marginLeft: 12 }} />
-          <Text style={styles.rideMeta}>{ride.time}</Text>
-          <Icon name="cash-outline" size={16} color="#16610E" style={{ marginLeft: 12 }} />
-          <Text style={[styles.rideMeta, { color: '#16610E' }]}>{`$${ride.price}`}</Text>
-
-        </View>
-
-        {/* Driver Info and Actions */}
-        <View style={styles.driverInfo}>
-          <View style={styles.bookRow}>
-            <View style={styles.driverRow}>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('ProfileView', { userId: ride.driverId })}
-                >
-                  <Icon name="person-circle-outline" size={20} color="#444" />
-                </TouchableOpacity>
-
-                <Text style={styles.driverName}>{ride.userName}</Text>
-            </View>
-            {ride.driverId !== auth.currentUser.uid && (
-             <>
-               <Button size="sm" bg="black" action="primary"
-                onPress={() =>
-                  navigation.navigate('Chat', {
-                    rideId: ride.id,
-                    otherUserId: ride.driverId,
-                  })
-                }>
-                <Icon name="chatbubble-ellipses-outline" size={18} color="#fff" />
-                <Text style={styles.chatButtonText}> Chat</Text>
-               </Button>
-               <Button size="sm" bg="black" action="primary" onPress={() => handleRequestRide(ride)}>
-                  <Icon name="id-card-outline" size={18} color="#fff" />
-                  <Text style={styles.chatButtonText}> Request</Text>
-               </Button>
-            </>
-            )}
-          </View>
-        </View>
-      </View>
-    );
-  };
 
  const fetchNearbyRides = async (location) => {
    setLoadingRides(true);
@@ -273,7 +141,7 @@ const HomeScreen = ({ navigation }) => {
           data={nearbyRides}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <RideCard ride={item} navigation={navigation} />
+            <RideCard ride={item} navigation={navigation} onRequestRide={handleRequestRide} />
           )}
           ListEmptyComponent={
             loadingRides ? (
@@ -395,78 +263,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#000',
   },
-  rideCard: {
-    padding: 12,
-    borderRadius: 10,
-    marginBottom: 10,
-    backgroundColor: "#e5e5e5",
-    shadowColor: "#000",
-    shadowRadius: 4.65,
-    elevation: 6,
-    marginHorizontal: 20,
-  },
-  routeHeader: {
-    flexDirection: "column",
-    marginBottom: 8,
-  },
-  routePoint: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  routeLabel: {
-    color: "#000",
-    marginLeft: 6,
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  routeArrow: {
-    height: 15,
-    width:2,
-    backgroundColor: "#000",
-    marginLeft: -13,
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 6,
-  },
-  rideMeta: {
-    fontSize: 13,
-    color: "#444",
-    marginLeft: 4,
-  },
-  driverInfo: {
-    marginTop: 8,
-  },
-  bookRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: 'space-between'
-  },
-  driverRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  driverName: {
-    color: "#444",
-    marginLeft: 6,
-    fontSize: 14,
-  },
-  chatButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#3B82F6',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-  },
-
-  chatButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    marginLeft: 6,
-  },
-
 
 });
 

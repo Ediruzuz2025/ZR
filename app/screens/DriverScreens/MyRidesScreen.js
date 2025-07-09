@@ -3,17 +3,14 @@ import {
   View, Text, FlatList, StyleSheet, Modal,
   TouchableOpacity, Pressable
 } from 'react-native';
-import { db, auth } from '../../firebase/config';
+import { db, auth, functions } from '../../../firebase/config';
 import {
-  collection, query, where, getDocs, doc, getDoc, updateDoc
+  collection, query, where, getDocs, doc, getDoc, updateDoc, serverTimestamp, increment
 } from 'firebase/firestore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { sendPushNotification } from '../../utils/notifications';
-import {
-  Button, Box
-} from '@gluestack-ui/themed';
-
+import { handleBookingStatusChange } from '../../../utils/handleBookingStatusChange';
+import { formatDateUTC } from '../../../utils/formatDateUTC';
 export default function MyRidesScreen({navigation}) {
   const [rides, setRides] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -57,48 +54,22 @@ export default function MyRidesScreen({navigation}) {
   };
 
   const handleStatusChange = async (newStatus) => {
-    if (selectedBooking) {
-      const bookingRef = doc(db, 'bookings', selectedBooking.bookingId);
-
-      // 1. Update booking status
-      await updateDoc(bookingRef, {
-        status: newStatus,
-      });
-
-      // 2. Fetch passenger's push token
-      try {
-        const userDoc = await getDoc(doc(db, 'users', selectedBooking.passengerId));
-        if (userDoc.exists()) {
-          const userData = userDoc.data();
-          const pushToken = userData.expoPushToken;
-
-          // 3. Send push notification
-          if (pushToken) {
-            await sendPushNotification(
-              pushToken,
-              'Booking Status Updated',
-              `Your booking has been ${newStatus}.`,
-              { rideId: selectedBooking.rideId, status: newStatus }
-            );
-          } else {
-            console.warn('No push token found for user:', selectedBooking.passengerId);
-          }
-        }
-      } catch (error) {
-        console.error('Error sending notification:', error);
+    await handleBookingStatusChange({
+      booking: selectedBooking,
+      newStatus,
+      onSuccess: () => {
+        setModalVisible(false);
+        setSelectedBooking(null);
+        fetchMyRidesWithBookings();
+      },
+      onError: (err) => {
+        console.error(`Failed to update booking:`, err);
+        alert("Failed to update booking. Please try again.");
       }
-
-      // 4. Cleanup UI state
-      setModalVisible(false);
-      setSelectedBooking(null);
-      fetchMyRidesWithBookings();
-    }
+    });
   };
 
   const RideCard = ({ ride, navigation, setSelectedBooking, setModalVisible }) => {
-    // Convert Firestore Timestamp to JS Date object
-    const dateObj = ride.date?.toDate ? ride.date.toDate() : new Date(ride.date);
-
 
     return (
       <View style={styles.rideCard}>
@@ -120,7 +91,7 @@ export default function MyRidesScreen({navigation}) {
         {/* Ride date & time */}
         <View style={styles.metaRow}>
           <Icon name="calendar-outline" size={16} color="#94A3B8" />
-          <Text style={styles.rideMeta}>{formatDateUTC(dateObj)}</Text>
+          <Text style={styles.rideMeta}>{formatDateUTC(ride.date || ride.rideDate)}</Text>
 
           <Icon name="time-outline" size={16} color="#94A3B8" style={{ marginLeft: 12 }} />
           <Text style={styles.rideMeta}>{ride.time}</Text>
@@ -135,40 +106,15 @@ export default function MyRidesScreen({navigation}) {
 
           {ride.passengers.length > 0 ? (
             ride.passengers.map((p, i) => (
-              <View key={i} style={styles.passengerItemRow}>
-                {/* Passenger Name */}
-                <Text style={styles.passengerText}>• {p.name}</Text>
-
-                {/* Status + Edit + Chat Buttons */}
-                <View style={styles.statusAndActions}>
+                <TouchableOpacity
+                  key={i}
+                  onPress={() => navigation.navigate('BookingView', { booking: p })}
+                  style={styles.passengerItemRow}
+                >
+                  <Text style={styles.passengerText}>• {p.name}</Text>
                   <Text style={styles[`status_${p.status}`]}>({p.status})</Text>
-
-                  <TouchableOpacity
-                    onPress={() => {
-                      setSelectedBooking(p);
-                      setModalVisible(true);
-                    }}
-                    style={{ marginLeft: 8 }}
-                  >
-                    <Icon name="create-outline" size={20} color="#000" style={styles.icon} />
-                  </TouchableOpacity>
-                </View>
-                  <Button
-                    size="sm"
-                    bg="black"
-                    action="primary"
-                    onPress={() =>
-                      navigation.navigate('Chat', {
-                        rideId: p.rideId,
-                        otherUserId: p.passengerId,
-                      })
-                    }
-                    style={{ marginLeft: 8 }}
-                  >
-                    <Icon name="chatbubble-ellipses-outline" size={16} color="#fff" />
-                    <Text style={styles.chatButtonText}> Chat</Text>
-                  </Button>
-              </View>
+                  <Icon name="chevron-forward" size={20} color="#C7C7CC" />
+                </TouchableOpacity>
 
             ))
           ) : (
@@ -178,17 +124,15 @@ export default function MyRidesScreen({navigation}) {
       </View>
     );
   };
-  function formatDateUTC(date) {
-    const options = { month: 'long', day: 'numeric', year: 'numeric' };
-    // Use toLocaleDateString but specify UTC by using the Intl.DateTimeFormat with 'UTC' timeZone option
-    return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date);
-  }
-
 
   const filteredRides = rides
     .filter(ride => {
-      const today = new Date().setHours(0, 0, 0, 0);
-      const rideDate = new Date(ride.date).setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const [year, month, day] = ride.date.split('-').map(Number);
+      const rideDate = new Date(year, month - 1, day); // local midnight
+
       return tab === 'current' ? rideDate >= today : rideDate < today;
     })
     .sort((a, b) => {
@@ -196,6 +140,7 @@ export default function MyRidesScreen({navigation}) {
       const dateB = new Date(b.date).getTime();
       return tab === 'current' ? dateA - dateB : dateB - dateA;
     });
+
 
 
   return (
@@ -442,11 +387,11 @@ const styles = StyleSheet.create({
   },
   tabText: {
     color: '#000',
-    fontFamily: 'NotoSans-Bold'
+    fontWeight: 'bold',
   },
   activeTabText: {
     color: '#FFFFFF',
-    fontFamily: 'NotoSans-Bold'
+    fontWeight: 'bold',
   },
   floatingButton: {
     position: 'absolute',
@@ -477,4 +422,13 @@ const styles = StyleSheet.create({
     marginTop: 40,
     fontSize: 16,
   },
+  chatButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#000',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+
 });

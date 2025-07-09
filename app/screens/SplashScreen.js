@@ -12,7 +12,7 @@ export default function SplashScreen({ navigation }) {
 
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
       if (user) {
-        await syncEmailVerified(user); // 🔄 Sync emailVerified field
+        await syncEmailVerified(user);
 
         const uid = user.uid;
         const userRef = doc(db, 'users', uid);
@@ -46,7 +46,7 @@ export default function SplashScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <Image
-        source={require('../../assets/images/icon.png')}
+        source={require('../../assets/images/Icon_Only.png')}
         style={styles.logoImage}
         resizeMode="contain"
       />
@@ -55,10 +55,10 @@ export default function SplashScreen({ navigation }) {
   );
 }
 
-// 🔧 Add syncEmailVerified function here
+
 const syncEmailVerified = async (user) => {
   try {
-    await reload(user); // Refresh auth state
+    await reload(user);
     const isVerified = user.emailVerified;
 
     const userRef = doc(db, 'users', user.uid);
@@ -73,7 +73,7 @@ const syncEmailVerified = async (user) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },

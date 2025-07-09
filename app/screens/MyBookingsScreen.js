@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { db, auth } from '../../firebase/config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  Button, Box
-} from '@gluestack-ui/themed';
+import { formatDateUTC } from '../../utils/formatDateUTC';
 export default function MyBookingsScreen({ navigation }) {
   const [bookings, setBookings] = useState([]);
   const [showCurrent, setShowCurrent] = useState(true);
@@ -61,16 +59,6 @@ export default function MyBookingsScreen({ navigation }) {
     showCurrent ? b.rideDate >= today : b.rideDate < today
   );
 
-  const formatDateUTC = (date) => {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(date));
-  };
-
-
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -120,26 +108,34 @@ export default function MyBookingsScreen({ navigation }) {
               </View>
 
               {/* Status Badge */}
-              <Text style={[styles.statusLabel, styles[`status_${item.status}`]]}>
-                {item.status.toUpperCase()}
-              </Text>
+              <View style={{flexDirection:"row", alignItems:"center"}}>
+                  <Text style={[styles.statusLabel, styles[`status_${item.status}`]]}>
+                    {item.status.toUpperCase()}
+                  </Text>
+                    <Pressable
+                      style={[styles.statusLabel, {backgroundColor:"#000", marginLeft: 10}]}
+                      onPress={() => navigation.navigate('PassengerBookingView', { booking: item })}
+                    >
+                      <Icon name="pencil-outline" size={15} color="#fff" />
+                    </Pressable>
+              </View>
 
               {/* Driver Info + Chat */}
-              {item.status === 'accepted' && (
                 <View style={styles.driverInfo}>
                   <View style={styles.driverRow}>
                     <Icon name="person-circle-outline" size={20} color="#444" />
                     <Text style={styles.driverName}>{item.driverName}</Text>
                   </View>
-                  {!showCurrent ? ( <Button size="sm" bg="black" action="primary"
+                  {showCurrent && (
+                    <Pressable
+                      style={styles.chatButton}
                       onPress={() => navigateToChat(item.rideId, item.driverId)}
                     >
                       <Icon name="chatbubble-ellipses-outline" size={18} color="#fff" />
                       <Text style={styles.chatButtonText}> Chat</Text>
-                    </Button>) : null}
-
+                    </Pressable>
+                  )}
                 </View>
-              )}
             </View>
           )}
           ListEmptyComponent={<Text style={styles.emptyText}>No {showCurrent ? 'current' : 'past'} Bookings.</Text>}
@@ -177,11 +173,11 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     color: '#000',
-    fontFamily: 'NotoSans-Bold'
+    fontWeight: 'bold',
   },
   activeTabText: {
     color: '#FFFFFF',
-    fontFamily: 'NotoSans-Bold'
+    fontWeight: 'bold',
   },
   rideCard: {
     padding: 12,
@@ -273,10 +269,10 @@ const styles = StyleSheet.create({
   chatButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#000',
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 20,
+    borderRadius: 10,
   },
 
   chatButtonText: {

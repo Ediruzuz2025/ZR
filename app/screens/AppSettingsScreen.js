@@ -1,14 +1,21 @@
-// AppSettingsScreen.js
-import React from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, Image, Linking, Dimensions, ImageBackground } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Linking,
+  Dimensions,
+  ImageBackground,
+  Text,
+} from 'react-native';
 import { Ionicons, MaterialIcons, FontAwesome5 } from '@expo/vector-icons';
-import { useEffect, useState } from 'react';
 import { db, auth } from '../../firebase/config';
 import { doc, getDoc } from 'firebase/firestore';
-import {
-  Button, Text,
-} from '@gluestack-ui/themed';
+
 const { height } = Dimensions.get('window');
+
 export default function AppSettingsScreen({ navigation }) {
   const [user, setUser] = useState(null);
 
@@ -26,7 +33,6 @@ export default function AppSettingsScreen({ navigation }) {
 
         if (docSnap.exists()) {
           const data = docSnap.data();
-
           setUser(data);
         } else {
           console.log("No user document found.");
@@ -39,10 +45,8 @@ export default function AppSettingsScreen({ navigation }) {
     fetchUser();
   }, []);
 
-
   return (
-    <ScrollView contentContainerStyle={{backgroundColor:'#fff'}}>
-
+    <ScrollView contentContainerStyle={{ backgroundColor: '#fff' }}>
       {/* User Profile */}
       {user && (
         <View style={styles.container}>
@@ -70,30 +74,44 @@ export default function AppSettingsScreen({ navigation }) {
               <View style={styles.ratingSection}>
                 <Ionicons name="star" size={18} color="#FBBF24" />
                 <Text style={styles.ratingText}>
-
                   {user.rating ? `${user.rating}/5.0` : 'N/A'}
                 </Text>
               </View>
 
               {/* Update Profile Button */}
-              <TouchableOpacity style={styles.editProfile} onPress={() => navigation.navigate('Profile')}>
+              <TouchableOpacity
+                style={styles.editProfile}
+                onPress={() => navigation.navigate('Profile')}
+              >
                 <Ionicons size={20} name="create-outline" color="#000" />
                 <Text style={styles.label}>Update Profile</Text>
               </TouchableOpacity>
             </View>
           </ImageBackground>
         </View>
-
       )}
+
       {/* Section: App Settings */}
       <View style={styles.settingsContainer}>
+        <TouchableOpacity style={styles.carbon} onPress={()=> {navigation.navigate("CarbonSavingsScreen")}} >
+          <Text style={{fontWeight:"600", fontSize:18}}>Estimated CO<Text style={{fontSize: 12,lineHeight: 10,}}>2</Text> saved</Text>
+          <View style={{flexDirection:"row", alignItems:'center'}}>
+              <Ionicons name="leaf" size={32} color="#06923E" />
+              <Text style={{fontWeight:"500", fontSize:10, color:"#06923E"}}>{user?.allTimeCo2SavedGrams} g</Text>
+          </View>
+        </TouchableOpacity>
         <Text style={styles.sectionTitle}>Account</Text>
-
         <View style={styles.card}>
           <SettingItem
-            icon={<Ionicons name="settings-outline" size={22} color="#0f172a" />}
-            label="Settings"
-
+            icon={<Ionicons name="storefront-outline" size={22} color="#0f172a" />}
+            label="Connect Bank Account"
+            onPress={() => navigation.navigate('SetupPayoutsScreen')}
+          />
+          <Divider />
+          <SettingItem
+            icon={<Ionicons name="cash-outline" size={22} color="#0f172a" />}
+            label="Payment History"
+            onPress={() => navigation.navigate('PayoutsDashboardScreen')}
           />
           <Divider />
           <SettingItem
@@ -109,9 +127,9 @@ export default function AppSettingsScreen({ navigation }) {
           />
         </View>
       </View>
+
       <View style={styles.settingsContainer}>
         <Text style={styles.sectionTitle}>Extras</Text>
-
         <View style={styles.card}>
           <SettingItem
             icon={<Ionicons name="information-circle-outline" size={22} color="#0f172a" />}
@@ -132,7 +150,6 @@ export default function AppSettingsScreen({ navigation }) {
           />
         </View>
       </View>
-
     </ScrollView>
   );
 }
@@ -151,17 +168,16 @@ function Divider() {
   return <View style={styles.divider} />;
 }
 
-
 const styles = StyleSheet.create({
   container: {
     overflow: 'hidden',
     marginBottom: 16,
   },
   backgroundImage: {
-     width: '100%',
-     justifyContent: 'center',
-     alignItems: 'center',
-     paddingVertical: 10,
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 10,
   },
   overlay: {
     alignItems: 'center',
@@ -206,11 +222,11 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
   },
-
   ratingText: {
     color: '#545454',
     fontSize: 16,
     fontWeight: 'bold',
+    marginLeft: 4,
   },
   name: {
     fontSize: 30,
@@ -218,70 +234,62 @@ const styles = StyleSheet.create({
     color: '#000',
     marginBottom: 10,
   },
-  label: {
-    marginLeft: 6,
-    color: '#2563EB',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  sectionTitle: {
-    fontSize: 24,
-    marginBottom: 10,
-    textTransform: 'uppercase',
-    fontFamily: 'NotoSans-Bold'
-  },
   editProfile: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#545454',
+    borderColor: '#e5e5e5',
     marginBottom: 10,
     shadowColor: '#000',
     shadowOpacity: 0.05,
     shadowRadius: 4,
-    elevation: 2,
+    elevation: 5,
   },
   settingsContainer: {
     padding: 16,
   },
-
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#0f172a',
+    color: '#000',
     marginBottom: 12,
   },
-
   card: {
     borderWidth: 1,
-    borderColor: '#545454',
+    borderColor: '#e5e5e5',
     borderRadius: 12,
     backgroundColor: '#fff',
     overflow: 'hidden',
   },
-
   settingItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    padding: 16,
     backgroundColor: '#fff',
   },
-
+  carbon: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderColor: '#e5e5e5',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom:20
+  },
   iconWrapper: {
     marginRight: 16,
   },
-
   label: {
     fontSize: 16,
     color: '#545454',
   },
-
   divider: {
     height: 1,
-    backgroundColor: '#545454',
+    backgroundColor: '#e5e5e5',
     marginLeft: 54, // aligns divider after icon
   },
 });

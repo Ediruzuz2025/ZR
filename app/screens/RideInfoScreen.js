@@ -28,21 +28,8 @@ const RideInfoScreen = ({ route, navigation }) => {
         if (userSnap.exists()) {
           const data = userSnap.data();
 
-          const defaultPreferences = {
-            smoking: false,
-            pets: false,
-            music: true,
-          };
 
-          const mergedUser = {
-            ...data,
-            preferences: {
-              ...defaultPreferences,
-              ...(data.preferences || {}),
-            },
-          };
-
-          setDriver(mergedUser);
+          setDriver(data);
         }
       }
     };
@@ -104,25 +91,33 @@ const RideInfoScreen = ({ route, navigation }) => {
         ]}
       />
       <View style={styles.bigDivider} />
-      {driver && (
         <SettingsSection
           title="Driver Preferences"
           items={[
             {
-              label: 'Smoking',
-              value: driver.preferences.smoking ? 'Allowed' : 'Not Allowed',
+              label: 'Luggage',
+              // Safely access .luggage, default to 'Not specified' if it's missing
+              value: ride?.preferences?.luggage ?? 'Not specified',
             },
             {
               label: 'Pets',
-              value: driver.preferences.pets ? 'Allowed' : 'Not Allowed',
+              // ride?.preferences?.petsAllowed will be undefined if any part of the chain is missing.
+              // Undefined is falsy, so this safely defaults to 'Not Allowed'.
+              value: ride?.preferences?.petsAllowed ? 'Allowed' : 'Not Allowed',
             },
             {
               label: 'Music',
-              value: driver.preferences.music ? 'Allowed' : 'Not Allowed',
+              // Same logic as 'Pets'
+              value: ride?.preferences?.musicAllowed ? 'Allowed' : 'Not Allowed',
             },
+            // This conditional spread is already safe. If ride.preferences.femaleOnly is undefined,
+            // it will be treated as false and nothing will be added to the array.
+            ...(ride?.preferences?.femaleOnly ? [{
+                label: 'Passenger type',
+                value: 'Female only',
+              }] : [])
           ]}
         />
-      )}
     </ScrollView>
   );
 };

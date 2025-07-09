@@ -12,7 +12,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'; // for imag
 
 export default function ProfileScreen({ navigation }) {
   const [userData, setUserData] = useState(null);
-  const [editableData, setEditableData] = useState({ name: '', phone: '' });
+  const [editableData, setEditableData] = useState({ name: '', phone: '', email: '' });
   const [isDriver, setIsDriver] = useState(false);
   const [vehicle, setVehicle] = useState({ make: '', model: '', plateNumber: '', seats: '' });
   const [loading, setLoading] = useState(true);
@@ -25,7 +25,7 @@ export default function ProfileScreen({ navigation }) {
       if (docSnap.exists()) {
         const data = docSnap.data();
         setUserData(data);
-        setEditableData({ name: data.name || '', phone: data.phone || '' });
+        setEditableData({ name: data.name || '', phone: data.phone || '', email: data.email || '' });
         setIsDriver(data.roles?.isDriver || false);
         setVehicle(data.vehicleInfo || { make: '', model: '', plateNumber: '', seats: '' });
       }
@@ -71,12 +71,28 @@ export default function ProfileScreen({ navigation }) {
   };
 
   const updateProfileInfo = async () => {
-    await updateDoc(userRef, {
-      name: editableData.name,
-      phone: editableData.phone,
-    });
-    Alert.alert('Success', 'Profile updated successfully.');
+    try {
+      const user = auth.currentUser;
+
+      // Update email if changed
+      if (editableData.email !== user.email) {
+        await user.updateEmail(editableData.email); // Firebase Auth update
+      }
+
+      // Update Firestore
+      await updateDoc(userRef, {
+        name: editableData.name,
+        phone: editableData.phone,
+        email: editableData.email,
+      });
+
+      Alert.alert('Success', 'Profile updated successfully.');
+    } catch (error) {
+      console.error('Profile update error:', error);
+      Alert.alert('Error', error.message || 'Failed to update profile.');
+    }
   };
+
 
   const updateVehicle = async () => {
     await updateDoc(userRef, {
@@ -170,6 +186,18 @@ export default function ProfileScreen({ navigation }) {
           onChangeText={(text) => setEditableData({ ...editableData, phone: text })}
           placeholderTextColor="#888"
         />
+        <Text style={styles.header2}>Email</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={editableData.email}
+          onChangeText={(text) => setEditableData({ ...editableData, email: text })}
+          placeholderTextColor="#888"
+        />
+
+
         <TouchableOpacity style={styles.saveButton} onPress={updateProfileInfo}>
           <Text style={styles.saveButtonText}>Save Profile</Text>
         </TouchableOpacity>
@@ -220,13 +248,14 @@ export default function ProfileScreen({ navigation }) {
             </TouchableOpacity>
           </>
         )}
-
+        <View style={{flexDirection:'row', justifyContent: 'space-between', marginVertical: 10,}}>
         <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#276ef1' }]} onPress={handleLogout}>
           <Text style={styles.actionButtonText}>Log Out</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#EA2F14', marginBottom:5, }]} onPress={handleDeleteAccount}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#EA2F14',}]} onPress={handleDeleteAccount}>
           <Text style={styles.actionButtonText}>Delete Account</Text>
         </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -255,7 +284,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     color: '#000',
     borderRadius: 10,
-    borderColor: '#000',
+    borderColor: '#e5e5e5',
     borderWidth: 1,
     padding: 12,
     marginBottom: 10,
@@ -277,18 +306,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 20,
   },
-  switchLabel: { fontSize: 16, color: '#000' },
+  switchLabel: {
+    fontSize: 16,
+    color: '#000'
+  },
   actionButton: {
+    flex: 1,
     paddingVertical: 12,
-    borderRadius: 10,
+    marginHorizontal: 5,
+    borderRadius: 8,
     alignItems: 'center',
-    marginTop: 10,
   },
   actionButtonText: {
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,
-
   },
   header2: {
     fontSize: 15,

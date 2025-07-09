@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFF',
-    paddingHorizontal: 10,
+    paddingHorizontal: 20,
     paddingTop: 10,
   },
   toggleRow: {
@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
   toggleText: {
     fontSize: 14,
     color: '#000',
-    fontFamily: 'NotoSans-Bold'
+    fontWeight: 'bold',
   },
 
   toggleTextActive: {
     color: '#fff',
-    fontFamily: 'NotoSans-Bold',
+
     fontWeight: 'bold',
   },
 
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     paddingVertical: 12,
     paddingHorizontal: 10,
-    borderBottomColor: '#334155',
+    borderBottomColor: '#e5e5e5',
     borderBottomWidth: 1,
 
   },

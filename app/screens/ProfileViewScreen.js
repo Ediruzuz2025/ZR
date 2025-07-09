@@ -17,7 +17,7 @@ const ProfileViewScreen = ({ route }) => {
         const data = userSnap.data();
         setUser({
           ...data,
-          preferences: data.preferences || { smoking: false, pets: false, music: true },
+          preferences: data.driverPreferences || { smoking: false, pets: false, music: true },
           tripsCount: data.tripsCount ?? 0,
           emailVerified: data.emailVerified,
         });
@@ -72,7 +72,7 @@ const ProfileViewScreen = ({ route }) => {
           title="Verifications"
           items={[
             { label: "Driver's License Verified", icon: "shield-checkmark-outline", show: !user.isVerified },
-            { label: "Email Address Verified", icon: "shield-checkmark-outline", show: !user.emailVerified },
+            { label: "Email Address Verified", icon: "shield-checkmark-outline", show: user.emailVerified },
           ]}
         />
 
@@ -99,10 +99,23 @@ const ProfileViewScreen = ({ route }) => {
         <SettingsSection
           title="Preferences"
           items={[
-            { label: "Smoking", value: user.preferences.smoking ? 'Allowed' : 'Not Allowed' },
-            { label: "Pets", value: user.preferences.pets ? 'Allowed' : 'Not Allowed' },
-            { label: "Music", value: user.preferences.music ? 'Allowed' : 'Not Allowed' },
-          ]}
+          {
+            label: 'Luggage',
+            value: user.driverPreferences?.luggage? user.driverPreferences.luggage: 'Not specified',
+          },
+          {
+            label: 'Pets',
+            value: user.driverPreferences?.petsAllowed ? 'Allowed' : 'Not Allowed',
+          },
+          {
+            label: 'Music',
+            value: user.driverPreferences?.musicAllowed ? 'Allowed' : 'Not Allowed',
+          },
+          (user.driverPreferences?.femaleOnly ? {
+              label: 'Passenger type',
+              value: 'Female only',
+            } : [])
+        ]}
         />
       </View>
     </ScrollView>

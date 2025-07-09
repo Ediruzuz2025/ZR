@@ -1,18 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  View, TextInput, Switch, StyleSheet, Image,
-  Alert, ActivityIndicator, TouchableOpacity,
-  KeyboardAvoidingView, Platform, ScrollView
+  View, StyleSheet, Image, Alert, ActivityIndicator, Text, TextInput,
+  TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Switch
 } from 'react-native';
-import {
-  Box, VStack, Input, Button, Text, Divider,
-  FormControl, Heading
-} from '@gluestack-ui/themed';
 import { auth, db, storage } from '../../firebase/config';
 import { doc, setDoc, updateDoc, serverTimestamp, getDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import * as ImagePicker from 'expo-image-picker';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 
@@ -40,6 +34,9 @@ export default function ProfileSetupScreen({ navigation }) {
             setName(userData.name);
             setIsNameProvided(true);
           }
+          if (userData.phone) setPhone(userData.phone);
+          if (userData.location) setLocation(userData.location);
+          if (userData.photoURL) setPhoto(userData.photoURL);
         }
       } catch (error) {
         console.error('Failed to fetch user profile:', error);
@@ -54,7 +51,8 @@ export default function ProfileSetupScreen({ navigation }) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 0.7,
     });
-    if (!result.canceled && result.assets.length > 0) {
+
+    if (!result.canceled && result.assets?.length > 0) {
       setPhoto(result.assets[0].uri);
     }
   };
@@ -84,37 +82,32 @@ export default function ProfileSetupScreen({ navigation }) {
       const user = auth.currentUser;
       let photoURL = '';
 
-      if (photo) {
+      if (photo && !photo.startsWith('https://')) {
         photoURL = await uploadImageAsync(photo);
       }
 
       const userRef = doc(db, "users", user.uid);
       const docSnap = await getDoc(userRef);
 
+      const dataToSave = {
+        name,
+        phone,
+        location,
+        ...(photoURL && { photoURL }),
+        roles: {
+          isDriver,
+          isPassenger: true,
+        },
+        updatedAt: serverTimestamp(),
+      };
+
       if (docSnap.exists()) {
-        await updateDoc(userRef, {
-          name,
-          phone,
-          location,
-          ...(photoURL && { photoURL }),
-          roles: {
-            isDriver,
-            isPassenger: true,
-          },
-          updatedAt: serverTimestamp(),
-        });
+        await updateDoc(userRef, dataToSave);
       } else {
         await setDoc(userRef, {
           uid: user.uid,
           email: user.email || '',
-          name,
-          phone,
-          location,
-          photoURL,
-          roles: {
-            isDriver,
-            isPassenger: true,
-          },
+          ...dataToSave,
           vehicleInfo: {},
           rating: 'n/a',
           createdAt: serverTimestamp(),
@@ -132,120 +125,110 @@ export default function ProfileSetupScreen({ navigation }) {
   };
 
   return (
-
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={100}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={100}
+    >
+      <ScrollView
+        style={{ flex: 1, backgroundColor: 'white' }}
+        contentContainerStyle={{ paddingBottom: 60 }}
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView
-          style={{ flex: 1, backgroundColor: 'white' }}
-          contentContainerStyle={{ paddingBottom: 60 }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <Box height={200} bg="#0f0f0f">
-            <VStack alignItems="center" mt="$8">
-              <TouchableOpacity onPress={pickPhoto}>
-                {photo ? (
-                  <Image source={{ uri: photo }} style={styles.image} />
-                ) : (
-                  <Ionicons name="person-circle-outline" size={100} color="#fff" />
-                )}
-              </TouchableOpacity>
-              <Text textAlign="center" color="$coolGray600" mb="$4">
-                Upload Profile Picture
-              </Text>
-            </VStack>
-          </Box>
-
-          <Box
-            px="$6"
-            py="$6"
-            bg="$white"
-            borderTopLeftRadius="$3xl"
-            borderTopRightRadius="$3xl"
-            mt="-20"
-          >
-            <Heading size="2xl" mb="$10" textAlign="center">
-              Complete Your Profile
-            </Heading>
-
-            {!isNameProvided ? (
-              <FormControl w="100%" mb="$6">
-                <FormControl.Label>
-                  <Text fontWeight="$bold" color="$black">Username</Text>
-                </FormControl.Label>
-                <Input variant="outline" size="lg" bg="$white">
-                  <Input.Input
-                    placeholder="Enter your Name."
-                    placeholderTextColor="$coolGray400"
-                    value={name}
-                    onChangeText={setName}
-                  />
-                </Input>
-              </FormControl>
+        <View style={{ height: 200, backgroundColor: '#0f0f0f', justifyContent: 'center', alignItems: 'center' }}>
+          <TouchableOpacity onPress={pickPhoto}>
+            {photo ? (
+              <Image source={{ uri: photo }} style={styles.image} />
             ) : (
-              <Text style={styles.greeting}>Hi, {name}</Text>
+              <Ionicons name="person-circle-outline" size={100} color="#fff" />
             )}
+          </TouchableOpacity>
+          <Text style={{ color: '#ccc', marginTop: 10 }}>Upload Profile Picture</Text>
+        </View>
 
-            <FormControl w="100%" mb="$6">
-              <FormControl.Label>
-                <Text fontWeight="$bold" color="$black">Phone number</Text>
-              </FormControl.Label>
-              <Input variant="outline" size="lg" bg="$white">
-                <Input.Input
-                  placeholder="Enter your Phone number."
-                  placeholderTextColor="$coolGray400"
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                />
-              </Input>
-            </FormControl>
+        <View style={styles.formContainer}>
+          <Text style={styles.heading}>Complete Your Profile</Text>
 
-            <FormControl w="100%" mb="$6">
-              <FormControl.Label>
-                <Text fontWeight="$bold" color="$black">City</Text>
-              </FormControl.Label>
-
-              <GooglePlacesAutocomplete
-                ref={googlePlacesRef}
-                placeholder="Enter your City"
-                fetchDetails={true}
-                onPress={(data) => setLocation(data.description)}
-                query={{ key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8', language: 'en', types: '(cities)', components: 'country:ca', }}
-                enablePoweredByContainer={false}
-                textInputProps={{ placeholderTextColor: '#545454' }}
-                styles={{
-                  container: { marginBottom: 10, paddingHorizontal: 10, flex: 0, borderBottomWidth:1, borderColor:'#e5e5e5' },
-                  textInputContainer: {
-                    marginBottom: 0,
-                    padding: 0,
-                    borderRadius: 10,
-                    overflow: 'hidden',
-                    backgroundColor: '#fff',
-                  },
-                  listView: { backgroundColor: '#fff' },
-                }}
+          {!isNameProvided ? (
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Username</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your Name"
+                placeholderTextColor="#999"
+                value={name}
+                onChangeText={setName}
               />
-            </FormControl>
-
-            <View style={styles.switchRow}>
-              <Text style={styles.switchT}>I can offer rides</Text>
-              <Switch value={isDriver} onValueChange={setIsDriver} />
             </View>
+          ) : (
+            <Text style={styles.greeting}>Hi, {name}</Text>
+          )}
 
-            {loading ? (
-              <ActivityIndicator size="large" color="#3B82F6" style={{ marginTop: 20 }} />
-            ) : (
-              <Button bg="$black" size="lg" w="100%" action="primary" onPress={handleSave}>
-                <Text color="$white" fontWeight="$bold">Next</Text>
-              </Button>
-            )}
-          </Box>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Phone Number</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your Phone number"
+              placeholderTextColor="#999"
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+            />
+          </View>
 
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>City</Text>
+            <GooglePlacesAutocomplete
+              ref={googlePlacesRef}
+              placeholder="Enter your City"
+              fetchDetails={true}
+              onPress={(data) => setLocation(data.description)}
+              query={{
+                key: 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8',
+                language: 'en',
+                types: '(cities)',
+                components: 'country:ca',
+              }}
+              enablePoweredByContainer={false}
+              textInputProps={{
+                placeholderTextColor: '#545454',
+                value: location,
+                onChangeText: setLocation,
+              }}
+              styles={{
+                container: {
+                  marginBottom: 10,
+                  paddingHorizontal: 10,
+                  flex: 0,
+                  borderBottomWidth: 1,
+                  borderColor: '#e5e5e5',
+                },
+                textInputContainer: {
+                  padding: 0,
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  backgroundColor: '#fff',
+                },
+                listView: { backgroundColor: '#fff' },
+              }}
+            />
+          </View>
+
+          <View style={styles.switchRow}>
+            <Text style={styles.switchT}>I can offer rides</Text>
+            <Switch value={isDriver} onValueChange={setIsDriver} />
+          </View>
+
+          {loading ? (
+            <ActivityIndicator size="large" color="#3B82F6" style={{ marginTop: 20 }} />
+          ) : (
+            <TouchableOpacity style={styles.button} onPress={handleSave}>
+              <Text style={styles.buttonText}>Next</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -253,9 +236,16 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 20,
     fontWeight: 'bold',
-    color:'#000',
+    color: '#000',
     marginBottom: 20,
     textAlign: 'center',
+  },
+  heading: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginVertical: 20,
+    color: '#111',
   },
   image: {
     width: 100,
@@ -263,14 +253,50 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     margin: 10,
   },
+  inputGroup: {
+    marginBottom: 20,
+  },
+  label: {
+    fontWeight: '600',
+    fontSize: 16,
+    marginBottom: 6,
+    color: '#333',
+  },
+  input: {
+    height: 50,
+    borderColor: '#ddd',
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: '#fff',
+  },
   switchT: {
     fontWeight: 'bold',
     fontSize: 16,
+    color: '#000',
   },
   switchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginVertical: 20,
+  },
+  formContainer: {
+    backgroundColor: '#fff',
+    padding: 24,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -20,
+  },
+  button: {
+    backgroundColor: '#000',
+    paddingVertical: 15,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 16,
   },
 });

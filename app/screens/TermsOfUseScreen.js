@@ -1,6 +1,13 @@
 import React from 'react';
-import { SafeAreaView, View, Alert, StyleSheet, ActivityIndicator } from 'react-native';
-import { Button, Text, Box } from '@gluestack-ui/themed';
+import {
+  SafeAreaView,
+  View,
+  Alert,
+  StyleSheet,
+  ActivityIndicator,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import { WebView } from 'react-native-webview';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../../firebase/config';
@@ -9,7 +16,7 @@ export default function TermsOfUseScreen({ navigation }) {
   const handleAccept = async () => {
     const uid = auth.currentUser.uid;
     await setDoc(doc(db, 'users', uid), { acceptedTerms: true }, { merge: true });
-    navigation.replace('IDVerificationScreen');//NotificationSetup
+    navigation.replace('IDVerificationScreen'); // or 'NotificationSetup'
   };
 
   const pdfUrl =
@@ -26,19 +33,11 @@ export default function TermsOfUseScreen({ navigation }) {
             <ActivityIndicator size="large" color="#222831" style={{ marginTop: 20 }} />
           )}
         />
-         <Box alignItems="center">
-        <Button
-          bg="$black"
-          size="lg"
-          w="80%"
-          action="primary"
-          onPress={handleAccept}
-        >
-          <Text color="$white" fontWeight="$bold">
-            Accept
-          </Text>
-        </Button>
-        </Box>
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.button} onPress={handleAccept}>
+            <Text style={styles.buttonText}>Accept</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -54,5 +53,22 @@ const styles = StyleSheet.create({
   },
   webview: {
     flex: 1,
+  },
+  buttonContainer: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  button: {
+    backgroundColor: '#000',
+    paddingVertical: 15,
+    paddingHorizontal: 40,
+    borderRadius: 8,
+    width: '80%',
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });

@@ -6,7 +6,10 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "zuzuride",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -37,14 +40,15 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/Icon_Only.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
       ],
       "expo-font",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-build-properties"
     ],
     "experiments": {
       "typedRoutes": true
@@ -55,18 +59,6 @@
       },
       "eas": {
         "projectId": "03042d58-b28f-4c15-8470-2f131c606007"
-      }
-    },
-    "linking": {
-      "enabled": true,
-      "prefixes": [
-        "zuzuride://"
-      ],
-      "config": {
-        "initialRouteName": "index",
-        "screens": {
-          "verification-complete": "verification-complete"
-        }
       }
     }
   }

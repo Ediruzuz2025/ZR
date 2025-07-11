@@ -29,7 +29,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { sendPushNotification } from '../../utils/notifications';
-
+import { sendRideUpdateEmail } from '../../utils/sendRideUpdateEmail.js';
 
 export default function ChatScreen({ route, navigation }) {
   const { rideId, otherUserId } = route.params;
@@ -196,6 +196,17 @@ export default function ChatScreen({ route, navigation }) {
           }
         );
       }
+      const profileData = userProfiles[currentUserId]
+      await sendRideUpdateEmail(
+          recipientData?.email,
+          'd-80000054a72b4c7a9278c2251a1ab542',
+          {
+            userName: otherUserName,
+            otherUserName: profileData.name,
+            message: content,
+            year: '2025',
+          }
+      );
     } catch (error) {
       console.error('Failed to send message:', error);
     }

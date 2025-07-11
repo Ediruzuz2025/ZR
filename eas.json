@@ -1,6 +1,6 @@
 {
   "cli": {
-    "version": ">= 3.0.0",
+    "version": ">= 15.0.10",
     "appVersionSource": "remote"
   },
   "build": {
@@ -12,10 +12,7 @@
       "distribution": "internal"
     },
     "production": {
-      "autoIncrement": true,
-      "env": {
-        "EAS_BUILD_ANDROID_IMAGE": "ubuntu-22-node-18"
-      }
+      "autoIncrement": true
     }
   },
   "submit": {

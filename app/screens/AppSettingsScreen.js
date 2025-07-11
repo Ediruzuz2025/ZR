@@ -94,7 +94,11 @@ export default function AppSettingsScreen({ navigation }) {
       {/* Section: App Settings */}
       <View style={styles.settingsContainer}>
         <TouchableOpacity style={styles.carbon} onPress={()=> {navigation.navigate("CarbonSavingsScreen")}} >
-          <Text style={{fontWeight:"600", fontSize:18}}>Estimated CO<Text style={{fontSize: 12,lineHeight: 10,}}>2</Text> saved</Text>
+         <Text style={{ fontWeight: "600", fontSize: 18 }}>
+           Estimated CO
+           <Text style={{ fontSize: 12, lineHeight: 18, textAlignVertical: 'bottom' }}>2</Text> saved
+         </Text>
+
           <View style={{flexDirection:"row", alignItems:'center'}}>
               <Ionicons name="leaf" size={32} color="#06923E" />
               <Text style={{fontWeight:"500", fontSize:10, color:"#06923E"}}>{user?.allTimeCo2SavedGrams} g</Text>
@@ -245,7 +249,6 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOpacity: 0.05,
     shadowRadius: 4,
-    elevation: 5,
   },
   settingsContainer: {
     padding: 16,

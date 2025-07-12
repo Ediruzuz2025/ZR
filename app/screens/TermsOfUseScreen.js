@@ -16,11 +16,13 @@ export default function TermsOfUseScreen({ navigation }) {
   const handleAccept = async () => {
     const uid = auth.currentUser.uid;
     await setDoc(doc(db, 'users', uid), { acceptedTerms: true }, { merge: true });
-    navigation.replace('IDVerificationScreen'); // or 'NotificationSetup'
+    navigation.replace('IDVerificationScreen');
   };
 
-  const pdfUrl =
-    'https://firebasestorage.googleapis.com/v0/b/skiptheride.firebasestorage.app/o/Terms%20and%20Conditions.pdf?alt=media&token=89155063-bdfc-4a87-8a63-89df976e9441';
+  const pdfUrl = 'https://drive.google.com/viewerng/viewer?embedded=true&url=' +
+    encodeURIComponent(
+      'https://firebasestorage.googleapis.com/v0/b/skiptheride.firebasestorage.app/o/Terms%20of%20Service.pdf?alt=media&token=23e6bcd2-b98d-4d74-a98a-3d3c957d49e8'
+    );
 
   return (
     <SafeAreaView style={styles.safeArea}>

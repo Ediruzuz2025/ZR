@@ -4,13 +4,14 @@ import {
   View, Text, TextInput, StyleSheet, Alert,
   TouchableOpacity, Platform, KeyboardAvoidingView, ScrollView, Switch
 } from 'react-native';
-import { addDoc, collection, serverTimestamp, doc, getDoc, setDoc } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp, doc, getDoc, setDoc, GeoPoint } from 'firebase/firestore';
 import { db, auth } from '../../../firebase/config';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 import { sendPushNotification } from '../../../utils/notifications';
 import { sendRideUpdateEmail } from '../../../utils/sendRideUpdateEmail';
+import { getCoordinatesForCity } from '../../../utils/getCoordinatesForCity';
 const GOOGLE_MAPS_API_KEY = 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8';
 
 
@@ -171,6 +172,12 @@ export default function PostRideScreen({ navigation }) {
       const rideCollection = collection(db, postAsDriver ? 'rides' : 'rideRequests');
       const formattedTime = formatTime(time);
       const currentUser = auth.currentUser;
+      const coords = await getCoordinatesForCity(from.data.description);
+      if (!coords) {
+        Alert.alert('Geocoding Error', 'Could not resolve pickup location to coordinates.');
+        return;
+      }
+      const originLocation = new GeoPoint(coords.lat, coords.lng);
 
       if (!currentUser) {
           Alert.alert('Not Authenticated', 'You need to be logged in to post a ride.');
@@ -200,6 +207,7 @@ export default function PostRideScreen({ navigation }) {
               femaleOnly,
             }
           }),
+          originLocation,
           notes,
           createdAt: serverTimestamp(),
           role: postAsDriver ? 'driver' : 'passenger',

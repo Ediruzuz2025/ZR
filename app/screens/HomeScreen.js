@@ -1,18 +1,8 @@
 import React, { useEffect, useState, useRef } from "react";
-import {
-  View,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Animated,
-  Alert,
-  Image,
-  FlatList,
-  ActivityIndicator, Dimensions
+import {View, ScrollView, Text, TouchableOpacity, StyleSheet, Animated, Alert, Image, FlatList, ActivityIndicator, Dimensions
 } from "react-native";
 import { db, auth, functions } from "../../firebase/config";
-import { collection, doc, getDoc, getDocs, query, where, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where, addDoc, serverTimestamp, GeoPoint } from "firebase/firestore";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import Icon from "react-native-vector-icons/Ionicons";
 import FindRideForm from './passenger/FindRideScreen';
@@ -24,6 +14,7 @@ import { useStripe } from '@stripe/stripe-react-native';
 import { CardField } from '@stripe/stripe-react-native';
 
 import { handleRequestRide } from '../../utils/handleRequestRide';
+import { getCoordinatesForCity } from '../../utils/getCoordinatesForCity';
 
 const { height, width } = Dimensions.get('window');
 const HomeScreen = ({ navigation }) => {
@@ -53,7 +44,7 @@ const HomeScreen = ({ navigation }) => {
  const fetchNearbyRides = async (location) => {
    setLoadingRides(true);
    try {
-     const q = query(collection(db, 'rides'), where('from', '==', location));
+     {/*const q = query(collection(db, 'rides'), where('from', '==', location));
      const snapshot = await getDocs(q);
      const today = new Date().toISOString().split('T')[0];
 
@@ -82,7 +73,10 @@ const HomeScreen = ({ navigation }) => {
        .sort((a, b) => new Date(a.rideDate) - new Date(b.rideDate))
        .slice(0, 3);
 
-     setNearbyRides(upcomingRides);
+     setNearbyRides(upcomingRides);*/}
+     const coords = await getCoordinatesForCity(location);
+     const originLocation = new GeoPoint(coords.lat, coords.lng);
+     console.log(location, coords.lat, coords.lng, originLocation );
    } catch (error) {
      console.error("Error fetching nearby rides:", error);
    } finally {
@@ -219,7 +213,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   overlayContainer: {
-    marginTop: -height * 0.2, // pull it slightly up into the header section
+    marginTop: -height * 0.2,
     marginHorizontal: '5%',
     backgroundColor: '#e5e5e5',
     borderRadius: 20,
@@ -241,12 +235,12 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#6b7280', // gray-500
+    color: '#6b7280',
   },
 
   emptyStateSubText: {
     fontSize: 14,
-    color: '#9ca3af', // gray-400
+    color: '#9ca3af',
     marginTop: 4,
     textAlign: 'center',
     paddingHorizontal: 20,
@@ -254,7 +248,7 @@ const styles = StyleSheet.create({
   ridesHeaderContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: 5, // 8% of screen height, adjust as needed
+      marginTop: 5,
       marginBottom: 12,
       paddingHorizontal: 20,
   },

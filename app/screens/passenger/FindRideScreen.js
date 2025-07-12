@@ -11,7 +11,7 @@ export default function FindRideForm({ navigation }) {
 
   const onSearchPress = () => {
     if (!from && !to) {
-      alert('Please select origin or destination');
+      alert('Please select origin and destination');
       return;
     }
     navigation.navigate('RideResults', { from, to, showDriverRides });

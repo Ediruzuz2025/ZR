@@ -42,9 +42,6 @@ export default function AboutScreen() {
       </View>
       {/* Credits or Developer Info */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Team members</Text>
-        <Text style={styles.paragraph}>Aman Singh</Text>
-        <Text style={styles.paragraph}>Don MacGregor</Text>
         <Text style={styles.paragraph}>Support Email: <Text style={styles.link} onPress={() => Linking.openURL('mailto:support@zuzuride.com')}>
           support@zuzuride.com
         </Text> </Text>

@@ -7,6 +7,7 @@ import { collection, getDocs, query, where, addDoc, doc, getDoc, serverTimestamp
 import { auth, db } from '../../../firebase/config';
 import Icon from 'react-native-vector-icons/Ionicons';
 import RideCard from '../../components/RideCard';
+import { fetchRides } from '../../../utils/fetchRides';
 import { handleRequestRide } from '../../../utils/handleRequestRide';
 export default function RideResultsScreen({ route, navigation }) {
   const { from, to, showDriverRides } = route.params;
@@ -15,53 +16,8 @@ export default function RideResultsScreen({ route, navigation }) {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  const fetchRides = async () => {
-    try {
-      setLoading(true);
-      let collectionName = showDriverRides ? 'rides' : 'rideRequests';
-      let q = query(collection(db, collectionName));
-
-      if (!from && !to) return null;
-      if (from) q = query(q, where('from', '==', from));
-      if (to) q = query(q, where('to', '==', to));
-
-      const snapshot = await getDocs(q);
-      const today = new Date().toISOString().split('T')[0];
-
-      const ridePromises = snapshot.docs.map(async docSnap => {
-        const ride = { id: docSnap.id, ...docSnap.data() };
-        const dateToCheck = Array.isArray(ride.dates) ? ride.dates[0] : ride.date;
-
-        if (!dateToCheck || dateToCheck < today) return null;
-
-        const userIdField = showDriverRides ? ride.driverId : ride.userId;
-        const userRef = doc(db, 'users', userIdField);
-        const userSnap = await getDoc(userRef);
-        const user = userSnap.exists() ? userSnap.data() : {};
-
-        return {
-          ...ride,
-          user,
-          rideDate: dateToCheck,
-        };
-      });
-
-      const unsortedRides = (await Promise.all(ridePromises)).filter(Boolean);
-      const sortedRides = unsortedRides.sort(
-        (a, b) => new Date(a.rideDate) - new Date(b.rideDate)
-      );
-
-      setRides(sortedRides);
-    } catch (error) {
-      console.error('Error fetching rides:', error);
-      alert('Something went wrong while searching.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchRides();
+    fetchRides({ from, to, showDriverRides, setRides, setLoading });
   }, []);
 
   const onRefresh = async () => {
@@ -69,8 +25,6 @@ export default function RideResultsScreen({ route, navigation }) {
     await fetchRides();
     setRefreshing(false);
   };
-
-
 
 
   return (
@@ -106,7 +60,10 @@ export default function RideResultsScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: {
+    flex: 1,
+    backgroundColor: '#fff'
+  },
   title: {
     color: '#000',
     fontWeight: 'bold',

@@ -15,6 +15,7 @@ import { CardField } from '@stripe/stripe-react-native';
 
 import { handleRequestRide } from '../../utils/handleRequestRide';
 import { getCoordinatesForCity } from '../../utils/getCoordinatesForCity';
+import ngeohash from 'ngeohash';
 
 const { height, width } = Dimensions.get('window');
 const HomeScreen = ({ navigation }) => {
@@ -42,22 +43,90 @@ const HomeScreen = ({ navigation }) => {
 
 
  const fetchNearbyRides = async (location) => {
+   // Show loading spinner while rides are being fetched
    setLoadingRides(true);
+
    try {
-     {/*const q = query(collection(db, 'rides'), where('from', '==', location));
-     const snapshot = await getDocs(q);
+     // Get today’s date in YYYY-MM-DD format to filter past rides
      const today = new Date().toISOString().split('T')[0];
 
+     // -------------------------------
+     // STEP 1: Try to find exact city match
+     // -------------------------------
+     // Query Firestore for rides where the 'from' field exactly matches the requested location
+     const exactMatchQuery = query(collection(db, 'rides'), where('from', '==', location));
+     let snapshot = await getDocs(exactMatchQuery);
+
+     // If matches are found, use them
+     let docsToUse = snapshot.docs;
+
+     // -------------------------------
+     // STEP 2: If no exact match found, search by nearby coordinates
+     // -------------------------------
+     if (docsToUse.length === 0) {
+       // Use Google Geocoding API to get lat/lng for the requested city
+       const coords = await getCoordinatesForCity(location);
+       if (!coords) {
+         // If geocoding fails, stop here and show empty list
+         console.warn('Could not geocode location:', location);
+         setNearbyRides([]);
+         return;
+       }
+
+       const centerLat = coords.lat;
+       const centerLng = coords.lng;
+       const radiusInKm = 140; // Define the search radius (you can adjust this as needed)
+
+       // Fetch all rides from Firestore (note: not efficient for large datasets)
+       const allRidesSnapshot = await getDocs(collection(db, 'rides'));
+
+       // Filter rides to keep only those within radius from the geocoded point
+       docsToUse = allRidesSnapshot.docs.filter((docSnap) => {
+         const data = docSnap.data();
+         const originLoc = data.originLocation;
+
+         // Skip if the ride doesn't have valid origin coordinates
+         if (!originLoc?.geopoint) return false;
+
+         const rideLat = originLoc.geopoint.latitude;
+         const rideLng = originLoc.geopoint.longitude;
+
+         // Haversine formula to calculate distance between two lat/lng points
+         const toRad = (deg) => (deg * Math.PI) / 180;
+         const dLat = toRad(rideLat - centerLat);
+         const dLon = toRad(rideLng - centerLng);
+         const a =
+           Math.sin(dLat / 2) ** 2 +
+           Math.cos(toRad(centerLat)) *
+             Math.cos(toRad(rideLat)) *
+             Math.sin(dLon / 2) ** 2;
+         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+         const distance = 6371 * c; // Earth's radius in km
+
+         // Include the ride only if it's within the defined radius
+         return distance <= radiusInKm;
+       });
+     }
+
+     // -------------------------------
+     // STEP 3: Filter out past rides and enrich with driver data
+     // -------------------------------
      const allValidRides = [];
 
-     for (const docSnap of snapshot.docs) {
+     for (const docSnap of docsToUse) {
        const ride = { id: docSnap.id, ...docSnap.data() };
+
+       // Use the first available date (supports array of dates or single date)
        const dateToCheck = Array.isArray(ride.dates) ? ride.dates[0] : ride.date;
+
+       // Skip if ride is in the past or date is missing
        if (!dateToCheck || dateToCheck < today) continue;
 
+       // Fetch the driver's user document to attach name/photo
        const userSnap = await getDoc(doc(db, 'users', ride.driverId));
        const driverData = userSnap.exists() ? userSnap.data() : {};
 
+       // Add ride to the list with additional user info
        allValidRides.push({
          ...ride,
          userName: driverData.name,
@@ -68,21 +137,26 @@ const HomeScreen = ({ navigation }) => {
        });
      }
 
-     // Sort by date (earliest first), then limit to 3
+     // -------------------------------
+     // STEP 4: Sort and show up to 3 upcoming rides
+     // -------------------------------
      const upcomingRides = allValidRides
-       .sort((a, b) => new Date(a.rideDate) - new Date(b.rideDate))
-       .slice(0, 3);
+       .sort((a, b) => new Date(a.rideDate) - new Date(b.rideDate)) // Sort by soonest date
+       .slice(0, 3); // Limit to 3 rides
 
-     setNearbyRides(upcomingRides);*/}
-     const coords = await getCoordinatesForCity(location);
-     const originLocation = new GeoPoint(coords.lat, coords.lng);
-     console.log(location, coords.lat, coords.lng, originLocation );
+     // Update the UI with the results
+     setNearbyRides(upcomingRides);
+
    } catch (error) {
-     console.error("Error fetching nearby rides:", error);
+     // Log any unexpected errors
+     console.error('Error fetching nearby rides:', error);
    } finally {
+     // Hide the loading spinner regardless of success/failure
      setLoadingRides(false);
    }
  };
+
+
 
 
 

@@ -115,7 +115,7 @@ export default function ProfileSetupScreen({ navigation }) {
         });
       }
 
-      navigation.replace(isDriver ? 'VehicleInfo' : 'TermsOfUse');
+      navigation.replace('TermsOfUse');
     } catch (error) {
       console.error(error);
       Alert.alert("Error", "Failed to save profile. Please try again.");

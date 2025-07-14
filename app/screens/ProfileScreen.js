@@ -160,10 +160,15 @@ export default function ProfileScreen({ navigation }) {
       <ScrollView style={styles.container}>
         <View style={styles.userinfo}>
           <TouchableOpacity onPress={pickImageAndUpload}>
-            <Image
-              source={{ uri: userData.photoURL || 'https://i.pravatar.cc/300' }}
-              style={styles.avatar}
-            />
+            {userData.photoURL ? (
+                <Image source={{ uri: userData.photoURL }} style={styles.avatar} />
+              ) : (
+                <View style={styles.initialAvatar}>
+                  <Text style={styles.initialText}>
+                    {userData.name?.charAt(0).toUpperCase() || 'U'}
+                  </Text>
+                </View>
+              )}
             <Text style={styles.editPic}>Edit</Text>
           </TouchableOpacity>
         </View>
@@ -206,49 +211,7 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.switchLabel}>I can offer rides</Text>
           <Switch value={isDriver} onValueChange={toggleDriverMode} />
         </View>
-
-        {isDriver && (
-          <>
-            <Text style={styles.sectionTitle}>Vehicle Info</Text>
-            <Text style={styles.header2}>Make Year</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Make"
-              value={vehicle.make}
-              onChangeText={(text) => setVehicle({ ...vehicle, make: text })}
-              placeholderTextColor="#888"
-            />
-            <Text style={styles.header2}>Model</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Model"
-              value={vehicle.model}
-              onChangeText={(text) => setVehicle({ ...vehicle, model: text })}
-              placeholderTextColor="#888"
-            />
-            <Text style={styles.header2}>Plate Number</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Plate Number"
-              value={vehicle.plateNumber}
-              onChangeText={(text) => setVehicle({ ...vehicle, plateNumber: text })}
-              placeholderTextColor="#888"
-            />
-            <Text style={styles.header2}>Number of Seats</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Seats Available"
-              keyboardType="numeric"
-              value={vehicle.seats.toString()}
-              onChangeText={(text) => setVehicle({ ...vehicle, seats: text })}
-              placeholderTextColor="#888"
-            />
-            <TouchableOpacity style={styles.saveButton} onPress={updateVehicle}>
-              <Text style={styles.saveButtonText}>Update Vehicle Info</Text>
-            </TouchableOpacity>
-          </>
-        )}
-        <View style={{flexDirection:'row', justifyContent: 'space-between', marginVertical: 10,}}>
+        <View style={{flexDirection:'row', justifyContent: 'space-between', marginTop: 10, marginBottom: 50,}}>
         <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#276ef1' }]} onPress={handleLogout}>
           <Text style={styles.actionButtonText}>Log Out</Text>
         </TouchableOpacity>
@@ -266,6 +229,25 @@ const styles = StyleSheet.create({
   container: { padding: 20 },
   userinfo: { alignItems: 'center', marginBottom: 20 },
   avatar: { width: 100, height: 100, borderRadius: 50 },
+  initialAvatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#276ef1',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  initialText: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
   editPic: {
     color: '#38BDF8',
     fontSize: 14,

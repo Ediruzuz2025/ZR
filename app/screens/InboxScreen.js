@@ -204,8 +204,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#e5e5e5',
     borderRadius: 6,
     overflow: 'hidden',
-    marginTop: 50,
-    marginBottom: 20,
+    marginVertical: 20,
+
   },
 
   toggleBtn: {

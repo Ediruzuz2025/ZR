@@ -82,8 +82,6 @@ function MainTabs() {
           backgroundColor: '#FFF',
           borderTopWidth: 1,
           elevation: 10,
-          paddingBottom: 6,
-          paddingTop: 4,
         },
         tabBarActiveTintColor: '#000',
         tabBarInactiveTintColor: '#94a3b8',

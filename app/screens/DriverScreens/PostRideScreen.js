@@ -1,9 +1,9 @@
-
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, StyleSheet, Alert,
   TouchableOpacity, Platform, KeyboardAvoidingView, ScrollView, Switch
 } from 'react-native';
+import ngeohash from 'ngeohash';
 import { addDoc, collection, serverTimestamp, doc, getDoc, setDoc, GeoPoint } from 'firebase/firestore';
 import { db, auth } from '../../../firebase/config';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,8 @@ import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplet
 import { sendPushNotification } from '../../../utils/notifications';
 import { sendRideUpdateEmail } from '../../../utils/sendRideUpdateEmail';
 import { getCoordinatesForCity } from '../../../utils/getCoordinatesForCity';
+import { getRoutePolyline } from '../../../utils/getRoutePolyline';
+
 const GOOGLE_MAPS_API_KEY = 'AIzaSyA2j64TE-eDVL98WHNlQKVMJjT9eogz2K8';
 
 
@@ -172,12 +174,14 @@ export default function PostRideScreen({ navigation }) {
       const rideCollection = collection(db, postAsDriver ? 'rides' : 'rideRequests');
       const formattedTime = formatTime(time);
       const currentUser = auth.currentUser;
+      const polyline = await getRoutePolyline(from.data.description, to.data.description);
       const coords = await getCoordinatesForCity(from.data.description);
       if (!coords) {
         Alert.alert('Geocoding Error', 'Could not resolve pickup location to coordinates.');
         return;
       }
-      const originLocation = new GeoPoint(coords.lat, coords.lng);
+      const geopoint = new GeoPoint(coords.lat, coords.lng);
+      const geohash = ngeohash.encode(coords.lat, coords.lng);
 
       if (!currentUser) {
           Alert.alert('Not Authenticated', 'You need to be logged in to post a ride.');
@@ -207,7 +211,11 @@ export default function PostRideScreen({ navigation }) {
               femaleOnly,
             }
           }),
-          originLocation,
+          originLocation: {
+            geopoint,
+            geohash,
+          },
+          pathPolyline: polyline,
           notes,
           createdAt: serverTimestamp(),
           role: postAsDriver ? 'driver' : 'passenger',
@@ -379,9 +387,10 @@ export default function PostRideScreen({ navigation }) {
                 mode="time"
                 themeVariant="light"
                 is24Hour
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                display={'spinner'}
                 onChange={(e, picked) => {
                   if (picked) setTime(picked);
+                  setShowTimePicker(!showTimePicker)
                 }}
               />
             )}

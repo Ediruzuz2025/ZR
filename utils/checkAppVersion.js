@@ -11,7 +11,7 @@ export const checkAppVersion = async () => {
 
   const appStoreLink =
     Platform.OS === 'ios'
-      ? 'https://apps.apple.com/ca/app/skipthedrive/id6738952030' // <-- Replace with your real App Store URL
+      ? 'https://apps.apple.com/ca/app/skipthedrive/id6738952030'
       : 'https://play.google.com/store/apps/details?id=com.yourapp.package';
   try {
     const snapshot = await getDocs(collection(db, 'appConfig'));

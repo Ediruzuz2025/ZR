@@ -67,7 +67,7 @@ export default function RootLayout() {
 
   return (
     <StripeProvider
-      publishableKey="pk_test_51RaNgVGPmI4qbSqkx0KTVWpzXRmVXNIrazKGnhoe2U9ZfVTXDxUk3o6TGVQv8xx0LRK1eH3kr4KwEQlugvN1fQ0700h0m4wOWm"
+      publishableKey="pk_live_51RaNgVGPmI4qbSqkbkbyEU7m5jKAtNXwsN54F0YybXv8JG6nl2ri4OJ87kdHnKmhXTbSD9mf0eRJr8vwxigX7hL000kpq0o7EG"
     >
 
       <AppNavigator />

@@ -369,8 +369,8 @@ exports.createStripeOnboardingLink = functions.https.onRequest(async (req, res) 
     // --- Step 2: Create and return a new onboarding link ---
     const accountLink = await stripe.accountLinks.create({
       account: accountId,
-      refresh_url: 'https://zuzuride.com/reauth', // Your actual refresh URL
-      return_url: 'https://zuzuride.com/verification-complete', // Your actual return URL
+      refresh_url: 'https://zuzuride.com/reauth',
+      return_url: 'https://zuzuride.com/verification-complete',
       type: 'account_onboarding',
       collection_options: {
         fields: 'currently_due',

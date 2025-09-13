@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Image, Text } from 'react-native';
+import { View, Image, Text, TouchableOpacity } from 'react-native';
 import * as Linking from 'expo-linking'; // <-- Step 1: Import Linking
 
 // Import all your existing screens
@@ -32,6 +32,7 @@ import IDVerificationScreen from '../screens/IDVerificationScreen';
 import SetupPayoutsScreen from '../screens/DriverScreens/SetupPayoutsScreen';
 import PayoutsDashboardScreen from '../screens/DriverScreens/PayoutsDashboardScreen';
 import CarbonSavingsScreen from '../screens/CarbonSavings';
+import ZuzuChatScreen from '../screens/ZuzuChatScreen'; // Adjust path as needed
 import BookingView from '../screens/BookingView';
 import PassengerBookingView from '../screens/PassengerBookingView';
 const Stack = createNativeStackNavigator();
@@ -40,32 +41,22 @@ const Tab = createBottomTabNavigator();
 
 
 
-function MainTabs() {
-  // No changes needed in MainTabs
+function MainTabs({ navigation }) {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: true,
         headerStyle: {
           backgroundColor: '#FFF',
-          shadowColor: '#000',
+          shadowColor: '#e5e5e5',
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.3,
           shadowRadius: 2,
-          elevation: 4,
+          elevation: 1,
         },
         headerTintColor: '#fff',
         headerTitleAlign: 'center',
-        headerTitle: () => (
-          <Text style={{
-            color: '#000',
-            fontWeight: '700',
-            fontSize: 20,
-            letterSpacing: 0.5,
-          }}>
-            {route.name}
-          </Text>
-        ),
+
         headerLeft: () => (
           <Image
             source={require('../../assets/images/Icon_Only.png')}
@@ -78,23 +69,34 @@ function MainTabs() {
             resizeMode="contain"
           />
         ),
+        // ✅ Add a button to the right of the header
+        headerRight: () => (
+            <TouchableOpacity
+              style={{backgroundColor:'#000', paddingHorizontal:10, padding: 5, borderRadius: 10, marginRight:10,}}
+              onPress={() => navigation.navigate('PostRide')}
+            >
+            <Text style={{fontWeight:"bold", color:"#fff"}}>Post +</Text>
+
+            </TouchableOpacity>
+
+        ),
         tabBarStyle: {
           backgroundColor: '#FFF',
           borderTopWidth: 1,
-          elevation: 10,
+
         },
         tabBarActiveTintColor: '#000',
         tabBarInactiveTintColor: '#94a3b8',
         tabBarLabelStyle: {
-          fontFamily: 'Delius-Regular',
           fontSize: 12,
         },
         tabBarIcon: ({ color, size }) => {
           let iconName;
           switch (route.name) {
             case 'Home': iconName = 'home'; break;
-            case 'My Bookings': iconName = 'calendar'; break;
-            case 'My Rides': iconName = 'person'; break;
+            case 'Bookings': iconName = 'calendar'; break;
+
+            case 'Rides': iconName = 'person'; break;
             case 'Inbox': iconName = 'chatbubble-ellipses-outline'; break;
             default: iconName = 'ellipse';
           }
@@ -103,13 +105,16 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="My Bookings" component={MyBookingsScreen} />
-      <Tab.Screen name="My Rides" component={MyRidesScreen} />
+      <Tab.Screen name="Bookings" component={MyBookingsScreen} />
+
+      <Tab.Screen name="Rides" component={MyRidesScreen} />
       <Tab.Screen name="Inbox" component={InboxScreen} />
     </Tab.Navigator>
   );
 }
 
+//<Tab.Screen name="Help" component={ZuzuChatScreen} />
+//case 'Help': iconName = 'help-buoy-outline'; break;
 
 export default function AppNavigator() {
 

@@ -4,7 +4,7 @@ import { auth, db } from '../../firebase/config';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { registerPushToken } from '../../utils/registerPushToken';
 import { checkAppVersion } from '../../utils/checkAppVersion';
-import { reload } from 'firebase/auth'; // Needed for syncing emailVerified
+import { reload } from 'firebase/auth';
 
 export default function SplashScreen({ navigation }) {
   useEffect(() => {

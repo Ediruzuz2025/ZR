@@ -170,32 +170,25 @@ const HomeScreen = ({ navigation }) => {
           ListHeaderComponent={
             <>
               {/* Top Header Section */}
-              <View style={{ height: height * 0.4, position: 'relative' }}>
-                <Image
-                  source={require('../../assets/images/car-doodle.png')}
-                  style={styles.topImage}
-                  resizeMode="cover"
-                />
-                <View style={styles.headerRow}>
-                  <Text style={styles.name}>
-                    Hi, {userData.name?.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
-                  </Text>
-                  <TouchableOpacity onPress={() => navigation.navigate("AppSettingsScreen")}>
-                    {userData.photoURL ? (
-                      <Image source={{ uri: userData.photoURL }} style={styles.avatar} />
-                    ) : (
-                      <View style={styles.initialAvatar}>
-                        <Text style={styles.initialText}>
-                          {userData.name?.charAt(0).toUpperCase() || 'U'}
-                        </Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {/* Form Overlay */}
               <View style={styles.overlayContainer}>
+                  <>
+                    <View style={styles.headerRow}>
+                      <Text style={styles.name}>
+                        Hi, {userData.name?.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                      </Text>
+                      <TouchableOpacity onPress={() => navigation.navigate("AppSettingsScreen")}>
+                        {userData.photoURL ? (
+                          <Image source={{ uri: userData.photoURL }} style={styles.avatar} />
+                        ) : (
+                          <View style={styles.initialAvatar}>
+                            <Text style={styles.initialText}>
+                              {userData.name?.charAt(0).toUpperCase() || 'U'}
+                            </Text>
+                          </View>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  </>
                 <FindRideForm navigation={navigation} />
               </View>
 
@@ -216,10 +209,15 @@ const HomeScreen = ({ navigation }) => {
               <ActivityIndicator size="large" color="#1e293b" style={{ marginTop: 20 }} />
             ) : (
               <View style={styles.emptyStateContainer}>
-                <Ionicons name="car-outline" size={64} color="#9ca3af" style={{ marginBottom: 16 }} />
+                <Image
+                  source={require('../../assets/icons/car-icon.png')} // replace with your image path
+                  style={{ width: 64, height: 64, marginBottom: 10}}
+                  resizeMode="contain"
+                />
                 <Text style={styles.emptyStateText}>No nearby rides found</Text>
                 <Text style={styles.emptyStateSubText}>Try posting a ride or checking back later.</Text>
               </View>
+
             )
           }
           contentContainerStyle={{
@@ -241,75 +239,85 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
-  topImage: {
-    width: '100%',
-    height: '100%',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-  },
+
 
   headerRow: {
-    position: 'absolute',
-    paddingTop: 20,
-    left: 20,
-    right: 20,
+    padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 10,
   },
 
   name: {
     color: '#fff',
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontSize: 24,
+    fontWeight: '700',
   },
 
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: '#fff',
   },
 
   initialAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#276ef1',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
   },
 
   initialText: {
     color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
+    fontWeight: '700',
+    fontSize: 18,
   },
+
+  // Glass-style overlay for the form
   overlayContainer: {
-    marginTop: -height * 0.2,
-    marginHorizontal: '5%',
-    backgroundColor: '#e5e5e5',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingBottom: 5,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    backgroundColor: '#000',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    margin: 10,
+    elevation: 6,
+    borderRadius:18,
   },
+
+  ridesHeaderContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 14,
+    paddingHorizontal: 20,
+
+  },
+
+  ridesHeaderText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
+  },
+
   emptyStateContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 50,
+    paddingHorizontal: 20,
   },
 
   emptyStateText: {
     fontSize: 18,
     fontWeight: '600',
     color: '#6b7280',
+    textAlign: 'center',
   },
 
   emptyStateSubText: {
@@ -317,21 +325,7 @@ const styles = StyleSheet.create({
     color: '#9ca3af',
     marginTop: 4,
     textAlign: 'center',
-    paddingHorizontal: 20,
   },
-  ridesHeaderContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginTop: 5,
-      marginBottom: 12,
-      paddingHorizontal: 20,
-  },
-  ridesHeaderText: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#000',
-  },
-
 });
 
 export default HomeScreen;

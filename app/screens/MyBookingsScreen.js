@@ -62,7 +62,6 @@ export default function MyBookingsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
         <View style={styles.toggleContainer}>
           <TouchableOpacity
             style={[styles.toggleButton, showCurrent && styles.activeToggle]}
@@ -140,13 +139,8 @@ export default function MyBookingsScreen({ navigation }) {
           )}
           ListEmptyComponent={<Text style={styles.emptyText}>No {showCurrent ? 'current' : 'past'} Bookings.</Text>}
         />
-        <TouchableOpacity
-          style={styles.floatingButton}
-          onPress={() => navigation.navigate('PostRide')}
-        >
-          <Text style={styles.floatingButtonText}>＋ Post something</Text>
-        </TouchableOpacity>
-      </View>
+
+
     </SafeAreaView>
   );
 }
@@ -157,10 +151,10 @@ const styles = StyleSheet.create({
 
   toggleContainer: {
     flexDirection: 'row',
-    backgroundColor: '#e5e5e5',
+    backgroundColor: '#fff',
     borderRadius: 6,
     overflow: 'hidden',
-    marginVertical: 20,
+    marginBottom: 20,
     marginHorizontal:20,
   },
   toggleButton: {
@@ -169,14 +163,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   activeToggle: {
-    backgroundColor: '#000',
+    backgroundColor: '#fff',
+    borderBottomWidth:1,
+    borderBottomColor: "#000"
   },
   toggleText: {
-    color: '#000',
+    color: '#545454',
     fontWeight: 'bold',
   },
   activeTabText: {
-    color: '#FFFFFF',
+    color: '#000',
     fontWeight: 'bold',
   },
   rideCard: {
@@ -280,29 +276,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginLeft: 6,
   },
-  floatingButton: {
-    position: 'absolute',
-    right: 20,
-    bottom: 30,
-    backgroundColor: '#276ef1',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 30,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-    zIndex: 100,
-  },
-  floatingButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
+
 
   emptyText: {
     color: '#94A3B8',

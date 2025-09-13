@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "577076618336",
+    "project_id": "skiptheride",
+    "storage_bucket": "skiptheride.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:577076618336:android:264c84649cda81daae8f05",
+        "android_client_info": {
+          "package_name": "com.aps6mtr.zuzuride"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "577076618336-5hurogo2pj4nb62ranvvg2fhs8qksfed.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aps6mtr.zuzuride",
+            "certificate_hash": "59293157e950ecb598fd531cc273d07aa307ce5c"
+          }
+        },
+        {
+          "client_id": "577076618336-hsg7eaivvjmmd8giq19shh105n4443bn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAIzg_Vs3eol82cXmu5woVfABCtuRjyAI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "577076618336-hsg7eaivvjmmd8giq19shh105n4443bn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "577076618336-ihiqa9eoad9mpgbh2s2n83ae98rhku18.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.aps6mtr.skipthedrive"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

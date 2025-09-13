@@ -389,7 +389,8 @@ export default function ChatScreen({ route, navigation }) {
           inverted
         />
 
-        <View style={styles.inputContainer}>
+
+        <View style={styles.inputRow}>
           <TouchableOpacity onPress={sendLocation} style={{ marginRight: 8 }}>
             <Ionicons name="location-outline" size={20} color="#276ef1" />
           </TouchableOpacity>
@@ -400,8 +401,8 @@ export default function ChatScreen({ route, navigation }) {
             placeholder="Type a message..."
             placeholderTextColor="#94A3B8"
           />
-          <TouchableOpacity onPress={sendMessage}>
-            <Ionicons name="send" size={20} color="#F8FAFC" />
+          <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
+            <Text style={{ color: '#fff', fontWeight: '600' }}>Send</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -465,20 +466,28 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 15,
   },
-  inputContainer: {
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#000',
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderColor: '#e5e5e5',
+    marginBottom:20
   },
   input: {
     flex: 1,
-    height: 44,
-    color: '#F8FAFC',
-    fontWeight:'600',
+    backgroundColor: '#e5e5e5',
+    borderRadius: 25,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  sendButton: {
+    marginLeft: 12,
+    backgroundColor: '#000',
+    borderRadius: 25,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
   },
   avatar: {
     width: 40,

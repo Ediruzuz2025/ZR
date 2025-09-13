@@ -197,15 +197,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFF',
     paddingHorizontal: 20,
-    paddingTop: 10,
   },
   toggleRow: {
     flexDirection: 'row',
-    backgroundColor: '#e5e5e5',
+    backgroundColor: '#fff',
     borderRadius: 6,
     overflow: 'hidden',
-    marginVertical: 20,
-
+    marginTop: 40,
+    marginBottom: 10,
   },
 
   toggleBtn: {
@@ -215,21 +214,19 @@ const styles = StyleSheet.create({
   },
 
   toggleActive: {
-    backgroundColor: '#000',
+    backgroundColor: '#fff',
+    borderBottomWidth:1,
+    borderBottomColor: "#000"
   },
-
   toggleText: {
     fontSize: 14,
+    color: '#545454',
+    fontWeight: 'bold',
+  },
+  toggleTextActive: {
     color: '#000',
     fontWeight: 'bold',
   },
-
-  toggleTextActive: {
-    color: '#fff',
-
-    fontWeight: 'bold',
-  },
-
   chatItem: {
     flexDirection: 'row',
     alignItems: 'center',

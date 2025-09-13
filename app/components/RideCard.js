@@ -1,10 +1,25 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { auth } from '../../firebase/config';
 import { formatDateUTC } from '../../utils/formatDateUTC';
 
 export default function RideCard({ ride, navigation, onRequestRide, showPrice = true }) {
+  const [loadingRideId, setLoadingRideId] = useState(null);
+
+  const handleRequestRide = async (ride) => {
+    setLoadingRideId(ride.id);
+    try {
+      await onRequestRide(ride);
+    } catch (err) {
+      console.error('Ride request failed', err);
+    } finally {
+      setLoadingRideId(null);
+    }
+  };
+
+  const isLoading = loadingRideId === ride.id;
+
   return (
     <TouchableOpacity
       style={styles.rideCard}
@@ -42,7 +57,7 @@ export default function RideCard({ ride, navigation, onRequestRide, showPrice = 
       <View style={styles.driverInfo}>
         <View style={styles.bookRow}>
           <View style={styles.driverRow}>
-            <TouchableOpacity onPress={() => navigation.navigate('ProfileView', { userId: showPrice ? ride.driverId : ride.userId, })}>
+            <TouchableOpacity onPress={() => navigation.navigate('ProfileView', { userId: showPrice ? ride.driverId : ride.userId })}>
               <Icon name="person-circle-outline" size={20} color="#444" />
             </TouchableOpacity>
             <Text style={styles.driverName}>{ride.userName || ride.user?.name}</Text>
@@ -62,11 +77,22 @@ export default function RideCard({ ride, navigation, onRequestRide, showPrice = 
                 <Icon name="chatbubble-ellipses-outline" size={18} color="#fff" />
                 <Text style={styles.chatButtonText}> Chat</Text>
               </TouchableOpacity>
+
               {showPrice && (
-              <TouchableOpacity style={styles.actionButton} onPress={() => onRequestRide(ride)}>
-                <Icon name="id-card-outline" size={18} color="#fff" />
-                <Text style={styles.chatButtonText}> Request</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.actionButton, isLoading && { backgroundColor: '#888' }]}
+                  onPress={() => handleRequestRide(ride)}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <>
+                      <Icon name="id-card-outline" size={18} color="#fff" />
+                      <Text style={styles.chatButtonText}> Request</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
               )}
             </View>
           )}
@@ -77,7 +103,7 @@ export default function RideCard({ ride, navigation, onRequestRide, showPrice = 
 }
 
 const styles = StyleSheet.create({
-rideCard: {
+  rideCard: {
     padding: 12,
     borderRadius: 10,
     marginBottom: 10,
@@ -103,7 +129,7 @@ rideCard: {
   },
   routeArrow: {
     height: 15,
-    width:2,
+    width: 2,
     backgroundColor: "#000",
     marginLeft: -13,
   },
@@ -134,15 +160,6 @@ rideCard: {
     marginLeft: 6,
     fontSize: 14,
   },
-  chatButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#3B82F6',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-  },
-
   chatButtonText: {
     color: '#fff',
     fontWeight: '600',
@@ -157,5 +174,4 @@ rideCard: {
     borderRadius: 10,
     marginLeft: 8,
   },
-
 });

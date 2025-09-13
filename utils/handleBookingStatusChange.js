@@ -25,6 +25,7 @@ export const handleBookingStatusChange = async ({
 
     const bookingData = bookingSnap.data();
     const paymentIntentId = bookingData.paymentIntentId;
+    console.log(paymentIntentId);
     let paymentStatus = 'pending';
     let refundJson = null;
 
@@ -57,9 +58,14 @@ export const handleBookingStatusChange = async ({
         allTimeCo2SavedGrams: increment(co2SavedGrams),
       });
     } else if (newStatus === 'rejected') {
-      const cancelPayment = httpsCallable(functions, 'cancelPayment');
-      await cancelPayment({ paymentIntentId });
-      paymentStatus = 'cancelled';
+        await fetch('https://us-central1-skiptheride.cloudfunctions.net/cancelPayment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            data: { paymentIntentId }
+          })
+        });
+        paymentStatus = 'cancelled';
     } else if (newStatus === 'cancelled') {
       const refundRes = await fetch(
         'https://us-central1-skiptheride.cloudfunctions.net/refundPayment',

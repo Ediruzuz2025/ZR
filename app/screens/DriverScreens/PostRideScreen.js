@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, StyleSheet, Alert,
-  TouchableOpacity, Platform, KeyboardAvoidingView, ScrollView, Switch
+  TouchableOpacity, Platform, KeyboardAvoidingView, ScrollView, Switch, ActivityIndicator
 } from 'react-native';
 import ngeohash from 'ngeohash';
 import { addDoc, collection, serverTimestamp, doc, getDoc, setDoc, GeoPoint } from 'firebase/firestore';
 import { db, auth } from '../../../firebase/config';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePickerModal from "react-native-modal-datetime-picker";
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 import { sendPushNotification } from '../../../utils/notifications';
 import { sendRideUpdateEmail } from '../../../utils/sendRideUpdateEmail';
@@ -22,13 +22,13 @@ export default function PostRideScreen({ navigation }) {
   const [to, setTo] = useState(null);
   const [selectedDates, setSelectedDates] = useState([]);  //  array of Date objects
   const [time, setTime] = useState(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [isTimePickerVisible, setTimePickerVisibility] = useState(false);
   const [seatsAvailable, setSeatsAvailable] = useState('');
   const [price, setPrice] = useState('');
   const [notes, setNotes] = useState('');
   const [postAsDriver, setPostAsDriver] = useState(true);
-
+  const [loading, setLoading] = useState(false);
   // New state for preferences
   const [luggage, setLuggage] = useState('Small'); // 'Small', 'Medium', 'Large'
   const [petsAllowed, setPetsAllowed] = useState(false);
@@ -149,6 +149,7 @@ export default function PostRideScreen({ navigation }) {
 
 
   const handlePostRide = async () => {
+    setLoading(true);
     if (
       !from || !to ||
       selectedDates.length === 0 ||
@@ -176,10 +177,12 @@ export default function PostRideScreen({ navigation }) {
       const currentUser = auth.currentUser;
       const polyline = await getRoutePolyline(from.data.description, to.data.description);
       const coords = await getCoordinatesForCity(from.data.description);
+
       if (!coords) {
         Alert.alert('Geocoding Error', 'Could not resolve pickup location to coordinates.');
         return;
       }
+
       const geopoint = new GeoPoint(coords.lat, coords.lng);
       const geohash = ngeohash.encode(coords.lat, coords.lng);
 
@@ -188,7 +191,6 @@ export default function PostRideScreen({ navigation }) {
           return;
       }
 
-      // Post all the ride documents
       for (const date of selectedDates) {
         await addDoc(rideCollection, {
           ...(postAsDriver
@@ -223,7 +225,28 @@ export default function PostRideScreen({ navigation }) {
       }
 
       const userDocRef = doc(db, 'users', currentUser.uid);
+      if (postAsDriver) {
+        const userDocSnap = await getDoc(userDocRef);
+        let stripeAccountId = userDocSnap.data()?.stripeAccountId;
 
+        if (!stripeAccountId) {
+          const account = await fetch('https://us-central1-skiptheride.cloudfunctions.net/createMinimalStripeAccount', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${await currentUser.getIdToken()}`,
+            },
+            body: JSON.stringify({ email: currentUser.email }),
+          }).then(res => res.json());
+
+          stripeAccountId = account.id;
+
+          await setDoc(userDocRef, {
+            stripeAccountId,
+            stripeOnboarded: false,
+          }, { merge: true });
+        }else{console.log("Already setup")}
+      }
       if (postAsDriver) {
         const driverPreferences = {
           luggage,
@@ -264,7 +287,7 @@ export default function PostRideScreen({ navigation }) {
     } catch (err) {
       console.error("Error posting ride or updating preferences:", err);
       Alert.alert('Error', 'Could not post ride(s). Please try again later.');
-    }
+    }finally{ setLoading(false); }
   };
 
 
@@ -335,10 +358,12 @@ export default function PostRideScreen({ navigation }) {
 
             <View style={styles.separator} />
             {/* MULTIPLE DATES */}
+            {/* MULTIPLE DATES */}
             <Text style={styles.title}>Ride Schedule</Text>
-            <Text style={styles.header}>Enter the date and time of your travel</Text>
+            <Text style={styles.header}>Enter the date and time of your travel, you can select multiple dates.</Text>
+
             <View style={styles.inlinePickerRow}>
-              <TouchableOpacity onPress={() => setShowDatePicker(!showDatePicker)} style={styles.inlineBtn}>
+              <TouchableOpacity onPress={() => setDatePickerVisibility(true)} style={styles.inlineBtn}>
                 <Text style={styles.inlineBtnText}>＋ Add Date</Text>
               </TouchableOpacity>
               <View style={styles.inlineChipGroup}>
@@ -355,45 +380,41 @@ export default function PostRideScreen({ navigation }) {
                 })}
               </View>
             </View>
-            {showDatePicker && (
-              <DateTimePicker
-                value={new Date()}
-                mode="date"
-                themeVariant="light"
-                display={Platform.OS === 'ios' ? 'inline' : 'default'}
-                onChange={(e, picked) => {
-                  setShowDatePicker(false);
-                  if (picked) {
-                    const normalizedDate = new Date(
-                      Date.UTC(picked.getFullYear(), picked.getMonth(), picked.getDate())
-                    );
-                    addDateToList(normalizedDate);
-                  }
-                }}
 
-              />
-            )}
+            {/* Date Picker Modal */}
+            <DateTimePickerModal
+              isVisible={isDatePickerVisible}
+              mode="date"
+              onConfirm={(picked) => {
+                if (picked) {
+                  const normalized = new Date(Date.UTC(picked.getFullYear(), picked.getMonth(), picked.getDate()));
+                  addDateToList(normalized);
+                }
+                setDatePickerVisibility(false);
+              }}
+              onCancel={() => setDatePickerVisibility(false)}
+            />
 
             {/* TIME */}
             <View style={styles.inlinePickerRow}>
-              <TouchableOpacity onPress={() => setShowTimePicker(!showTimePicker)} style={styles.inlineBtn}>
+              <TouchableOpacity onPress={() => setTimePickerVisibility(true)} style={styles.inlineBtn}>
                 <Text style={styles.inlineBtnText}>🕒 Pick Time</Text>
               </TouchableOpacity>
               <Text style={styles.inlineTimeText}>{formatTime(time)}</Text>
             </View>
-            {showTimePicker && (
-              <DateTimePicker
-                value={time}
-                mode="time"
-                themeVariant="light"
-                is24Hour
-                display={'spinner'}
-                onChange={(e, picked) => {
-                  if (picked) setTime(picked);
-                  setShowTimePicker(!showTimePicker)
-                }}
-              />
-            )}
+
+            {/* Time Picker Modal */}
+            <DateTimePickerModal
+              isVisible={isTimePickerVisible}
+              mode="time"
+              is24Hour
+              onConfirm={(picked) => {
+                if (picked) setTime(picked);
+                setTimePickerVisibility(false);
+              }}
+              onCancel={() => setTimePickerVisibility(false)}
+            />
+
 
             {/* Show seats and price only in Driver mode */}
             {postAsDriver && (
@@ -465,7 +486,10 @@ export default function PostRideScreen({ navigation }) {
             <TextInput style={styles.textArea} placeholder="e.g., meeting point, no strong scents" placeholderTextColor="#aaa" value={notes} onChangeText={setNotes} multiline />
 
             <TouchableOpacity style={styles.postButton} onPress={handlePostRide}>
-              <Text style={styles.postButtonText}> Post Ride</Text>
+            {loading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ):
+              (<Text style={styles.postButtonText}> Post Ride</Text>)}
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -587,11 +611,11 @@ const styles = StyleSheet.create({
   },
   toggleRow: {
     flexDirection: 'row',
-    backgroundColor: '#e5e5e5',
+    backgroundColor: '#fff',
     borderRadius: 6,
     overflow: 'hidden',
     marginBottom: 20,
-    marginHorizontal: 20,
+    marginHorizontal:20,
   },
   toggleBtn: {
     flex: 1,
@@ -599,14 +623,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   toggleActive: {
-    backgroundColor: '#000',
+    backgroundColor: '#fff',
+    borderBottomWidth:1,
+    borderBottomColor: "#000"
   },
   toggleText: {
-    color: '#000',
+    color: '#545454',
     fontWeight: 'bold',
   },
   toggleTextActive: {
-    color: '#fff',
+    color: '#000',
     fontWeight: 'bold',
   },
   separator: {

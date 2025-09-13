@@ -36,8 +36,11 @@ export default function AuthScreen({ navigation }) {
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [request, response, promptAsync] = Google.useAuthRequest({
-    clientId: '577076618336-ihiqa9eoad9mpgbh2s2n83ae98rhku18.apps.googleusercontent.com',
+    clientId: '577076618336-hsg7eaivvjmmd8giq19shh105n4443bn.apps.googleusercontent.com',
+    androidClientId: '577076618336-5hurogo2pj4nb62ranvvg2fhs8qksfed.apps.googleusercontent.com',
+    iosClientId: '577076618336-ihiqa9eoad9mpgbh2s2n83ae98rhku18.apps.googleusercontent.com',
   });
+
 
   useEffect(() => {
     if (response?.type === 'success') {

@@ -145,8 +145,6 @@ export default function MyRidesScreen({navigation}) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-
         {/* Tabs */}
         <View style={styles.tabContainer}>
           <Pressable
@@ -179,13 +177,6 @@ export default function MyRidesScreen({navigation}) {
           ListEmptyComponent={<Text style={styles.emptyText}>No {tab === 'current' ? 'current' : 'past'} Rides.</Text>}
         />
 
-      </View>
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={() => navigation.navigate('PostRide')}
-      >
-        <Text style={styles.floatingButtonText}>＋ Post something</Text>
-      </TouchableOpacity>
       {/* Modal */}
       <Modal
         animationType="slide"
@@ -231,7 +222,6 @@ export default function MyRidesScreen({navigation}) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#FFF" },
-  container: { flex: 1,},
   rideCard: {
     padding: 12,
     borderRadius: 10,
@@ -371,11 +361,11 @@ const styles = StyleSheet.create({
   // Tab styles
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#e5e5e5',
+    backgroundColor: '#fff',
     borderRadius: 6,
     overflow: 'hidden',
-    marginVertical: 20,
-    marginHorizontal: 20,
+    marginBottom: 20,
+    marginHorizontal:20,
   },
   tab: {
     flex: 1,
@@ -383,37 +373,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: '#000',
+    backgroundColor: '#fff',
+    borderBottomWidth:1,
+    borderBottomColor: "#000"
   },
   tabText: {
-    color: '#000',
+    color: '#545454',
     fontWeight: 'bold',
   },
   activeTabText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
-  floatingButton: {
-    position: 'absolute',
-    right: 20,
-    bottom: 30,
-    backgroundColor: '#276ef1',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 30,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-    zIndex: 100,
-  },
-  floatingButtonText: {
-    color: '#fff',
-    fontSize: 16,
+    color: '#000',
     fontWeight: 'bold',
   },
   emptyText: {

@@ -75,59 +75,117 @@ const PayoutOnboardingForm = () => {
     mode: 'onBlur',
   });
 
+//  const onSubmit = async (data) => {
+//    try {
+//        const auth = getAuth();
+//        const currentUser = auth.currentUser;
+//        if (!currentUser) throw new Error("Authentication error. Please sign in again.");
+//
+//        const token = await currentUser.getIdToken();
+//
+//        const dob = {
+//            day: parseInt(data.dobDay, 10),
+//            month: parseInt(data.dobMonth, 10),
+//            year: parseInt(data.dobYear, 10),
+//        };
+//        const address = {
+//            line1: data.address,
+//            city: data.city,
+//            state: data.province,
+//            postal_code: data.postalCode,
+//        };
+//        const bank = {
+//            transitNumber: data.transitNumber,
+//            institutionNumber: data.institutionNumber,
+//            accountNumber: data.accountNumber,
+//        };
+//
+//        const res = await fetch('https://us-central1-skiptheride.cloudfunctions.net/createStripeOnboardingLink', {
+//            method: 'POST',
+//            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+//            body: JSON.stringify({
+//                firstName: data.firstName,
+//                lastName: data.lastName,
+//                email: data.email,
+//                dob,
+//                address,
+//                bank,
+//                ip: '127.0.0.1'
+//            }),
+//        });
+//
+//        const json = await res.json();
+//        if (!res.ok || !json.url) throw new Error(json.error || 'Failed to create onboarding link.');
+//
+//        const supported = await Linking.canOpenURL(json.url);
+//        if (supported) {
+//            await Linking.openURL(json.url);
+//        } else {
+//            Alert.alert(`Could not open the URL: ${json.url}`);
+//        }
+//
+//    } catch (err) {
+//        Alert.alert('Submission Error', err.message);
+//    }
+//  };
   const onSubmit = async (data) => {
     try {
-        const auth = getAuth();
-        const currentUser = auth.currentUser;
-        if (!currentUser) throw new Error("Authentication error. Please sign in again.");
+      const auth = getAuth();
+      const currentUser = auth.currentUser;
+      if (!currentUser) throw new Error("Authentication error. Please sign in again.");
 
-        const token = await currentUser.getIdToken();
+      const token = await currentUser.getIdToken();
 
-        const dob = {
-            day: parseInt(data.dobDay, 10),
-            month: parseInt(data.dobMonth, 10),
-            year: parseInt(data.dobYear, 10),
-        };
-        const address = {
-            line1: data.address,
-            city: data.city,
-            state: data.province,
-            postal_code: data.postalCode,
-        };
-        const bank = {
-            transitNumber: data.transitNumber,
-            institutionNumber: data.institutionNumber,
-            accountNumber: data.accountNumber,
-        };
+      const dob = {
+        day: parseInt(data.dobDay, 10),
+        month: parseInt(data.dobMonth, 10),
+        year: parseInt(data.dobYear, 10),
+      };
 
-        const res = await fetch('https://us-central1-skiptheride.cloudfunctions.net/createStripeOnboardingLink', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                firstName: data.firstName,
-                lastName: data.lastName,
-                email: data.email,
-                dob,
-                address,
-                bank,
-                ip: '127.0.0.1'
-            }),
-        });
+      const address = {
+        line1: data.address,
+        city: data.city,
+        state: data.province,
+        postal_code: data.postalCode,
+      };
 
-        const json = await res.json();
-        if (!res.ok || !json.url) throw new Error(json.error || 'Failed to create onboarding link.');
+      const bank = {
+        transitNumber: data.transitNumber,
+        institutionNumber: data.institutionNumber,
+        accountNumber: data.accountNumber,
+      };
 
-        const supported = await Linking.canOpenURL(json.url);
-        if (supported) {
-            await Linking.openURL(json.url);
-        } else {
-            Alert.alert(`Could not open the URL: ${json.url}`);
-        }
+      const res = await fetch('https://us-central1-skiptheride.cloudfunctions.net/createOrUpdateStripeAccount', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          dob,
+          address,
+          bank,
+          ip: '127.0.0.1', // You may fetch this dynamically later
+        }),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to create or update Stripe account.');
+      }
+
+      Alert.alert('Success', 'Your payout setup has been saved successfully!');
 
     } catch (err) {
-        Alert.alert('Submission Error', err.message);
+      console.error('❌ Error in onSubmit:', err.message);
+      Alert.alert('Submission Error', err.message);
     }
   };
+
 
   const renderTextInput = (name, label, placeholder, options = {}) => (
     <View key={name} style={styles.inputGroup}>
@@ -208,7 +266,11 @@ export default function SetupPayoutsScreen({navigation}) {
         // ==============================================================
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to fetch account details.');
+        if (!res.ok){
+        console.log(Error(data.error || 'Failed to fetch account details.'));
+        return;
+        }
+
         setBankAccount(data);
       }
     } catch (error) {
